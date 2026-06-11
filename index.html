@@ -1,0 +1,4033 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ポン出しビルダー＋ — KITAcore Edition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   ポン出しビルダー — KITAcore Edition  v2
+   Design: Architectural Minimalism × Light Mode
+   "Less, but better." — Dieter Rams
+========================================================= */
+
+:root {
+  --bg:           #E9E9E9;
+  --surface:      #FFFFFF;
+  --surface-v:    #F4F4F2;
+  --surface-hov:  #EEEEEC;
+  --text:         #111111;
+  --text-sub:     #444444;
+  --muted:        #888888;
+  --border:       #E0E0E0;
+  --border-focus: #111111;
+  --accent:       #111111;
+  --accent-dim:   rgba(17,17,17,0.06);
+  --red:          #C82000;
+  --red-dim:      rgba(200,32,0,0.07);
+  --green:        #007744;
+
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px;
+  --sp-6:24px; --sp-8:32px; --sp-12:48px;
+
+  --font-display: 'Anton','Inter',sans-serif;
+  --font-body:    'Noto Sans JP',sans-serif;
+  --font-mono:    'JetBrains Mono','Space Mono',monospace;
+  --font-inter:   'Inter',sans-serif;
+
+  --radius-sm: 2px;
+  --radius:    4px;
+  --trans:     150ms ease;
+}
+
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html { font-size:14px; scroll-behavior:smooth; }
+body {
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font-body);
+  line-height:1.6;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+::-webkit-scrollbar { width:3px; height:3px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:#CCCCCC; border-radius:2px; }
+
+/* =========================================================
+   HEADER
+========================================================= */
+.pa-header {
+  position:sticky; top:0; z-index:100;
+  background:rgba(233,233,233,0.94);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 var(--sp-8);
+  height:52px;
+}
+.pa-header-left { display:flex; align-items:center; gap:var(--sp-6); }
+.pa-nav-label {
+  font-family:var(--font-mono); font-size:9px;
+  color:var(--muted); letter-spacing:0.2em; text-transform:uppercase;
+}
+.pa-logo {
+  font-family:var(--font-display); font-size:18px;
+  letter-spacing:0.08em; color:var(--text);
+}
+.pa-version {
+  font-family:var(--font-mono); font-size:9px; color:var(--muted);
+  padding:2px 7px; border:1px solid var(--border); border-radius:var(--radius-sm);
+  letter-spacing:0.08em;
+}
+
+/* ── Header Tabs ── */
+.pa-tabs {
+  display:flex; gap:2px;
+  background:var(--surface-v);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:3px;
+}
+.pa-tab {
+  font-family:var(--font-mono); font-size:10px; font-weight:500;
+  letter-spacing:0.12em; text-transform:uppercase;
+  padding:5px 14px; border:none; border-radius:var(--radius-sm);
+  background:transparent; color:var(--muted);
+  cursor:pointer; transition:all var(--trans);
+}
+.pa-tab.is-active { background:var(--accent); color:#fff; }
+.pa-tab:hover:not(.is-active) { color:var(--text); background:var(--surface-hov); }
+
+/* =========================================================
+   LAYOUT
+========================================================= */
+.pa-layout {
+  display:grid;
+  grid-template-columns:216px 1fr 296px;
+  height:calc(100vh - 52px);
+}
+
+/* ── Sidebar ── */
+.pa-side {
+  border-right:1px solid var(--border);
+  display:flex; flex-direction:column; overflow:hidden;
+}
+.pa-side-inner { overflow-y:auto; flex:1; padding:var(--sp-3); }
+
+.pa-search-wrap {
+  padding:var(--sp-3);
+  border-bottom:1px solid var(--border);
+}
+.pa-search {
+  width:100%;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:8px 12px;
+  color:var(--text); font-family:var(--font-body); font-size:13px;
+  outline:none; transition:border-color var(--trans);
+}
+.pa-search:focus { border-color:var(--border-focus); }
+.pa-search::placeholder { color:var(--muted); }
+
+.pa-side-section { margin-bottom:var(--sp-3); }
+.pa-side-label {
+  font-family:var(--font-mono); font-size:9px; letter-spacing:0.2em;
+  text-transform:uppercase; color:var(--muted);
+  margin-bottom:var(--sp-2); padding:0 var(--sp-2);
+}
+.pa-cat-btn {
+  display:flex; width:100%; text-align:left;
+  padding:5px var(--sp-2); border:none; border-radius:var(--radius-sm);
+  background:transparent; color:var(--text-sub);
+  font-family:var(--font-body); font-size:12px;
+  cursor:pointer; transition:all var(--trans);
+  align-items:center; justify-content:space-between;
+  gap:4px;
+}
+.pa-cat-btn:hover { background:var(--surface-hov); color:var(--text); }
+.pa-cat-btn.is-active { background:var(--accent); color:#fff; border-radius:var(--radius-sm); }
+.pa-cat-count { font-family:var(--font-mono); font-size:9px; color:var(--muted); flex-shrink:0; }
+.pa-cat-btn.is-active .pa-cat-count { color:rgba(255,255,255,0.5); }
+
+/* ── Slot Groups in Sidebar ── */
+.pa-slot-group { margin-bottom:var(--sp-2); }
+.pa-slot-header {
+  display:flex; align-items:center; gap:6px;
+  padding:6px var(--sp-2) 3px;
+}
+.pa-slot-num {
+  font-family:var(--font-mono); font-size:8px; font-weight:700;
+  width:15px; height:15px;
+  display:inline-flex; align-items:center; justify-content:center;
+  border-radius:50%; flex-shrink:0; color:#fff;
+}
+.pa-slot-name {
+  font-family:var(--font-mono); font-size:8px;
+  letter-spacing:0.16em; text-transform:uppercase; color:var(--muted);
+}
+
+/* ── Main ── */
+.pa-main {
+  overflow-y:auto;
+  padding:var(--sp-6);
+  display:flex; flex-direction:column; gap:var(--sp-4);
+  background:var(--bg);
+}
+.pa-main-head {
+  display:flex; align-items:center; justify-content:space-between;
+  border-bottom:1px solid var(--border);
+  padding-bottom:var(--sp-4);
+}
+.pa-main-eyebrow {
+  font-family:var(--font-mono); font-size:9px; letter-spacing:0.2em;
+  text-transform:uppercase; color:var(--muted); margin-bottom:3px;
+}
+.pa-main-title {
+  font-family:var(--font-display); font-size:20px;
+  letter-spacing:0.04em; color:var(--text);
+}
+.pa-main-count { font-family:var(--font-mono); font-size:10px; color:var(--muted); }
+
+/* ── Card Grid ── */
+.pa-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(200px,1fr));
+  gap:var(--sp-3);
+  align-content:start;
+}
+
+/* ── Card ── */
+.pa-card {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:var(--sp-4);
+  display:flex; flex-direction:column; gap:var(--sp-2);
+  cursor:default;
+  transition:border-color var(--trans), box-shadow var(--trans);
+}
+.pa-card:hover {
+  border-color:#BBBBBB;
+  box-shadow:0 2px 8px rgba(0,0,0,0.06);
+}
+.pa-card-cat {
+  font-family:var(--font-mono); font-size:9px; letter-spacing:0.16em;
+  text-transform:uppercase; color:var(--muted);
+  display:flex; align-items:center; gap:4px;
+}
+.pa-card-name {
+  font-family:var(--font-inter); font-size:13px; font-weight:600;
+  color:var(--text); line-height:1.35;
+}
+.pa-card-desc {
+  font-size:11px; color:var(--text-sub); line-height:1.65; flex:1;
+}
+.pa-card-prompt {
+  font-family:var(--font-mono); font-size:10px; color:var(--text-sub);
+  background:var(--surface-v); border:1px solid var(--border);
+  border-radius:var(--radius-sm); padding:4px 8px;
+  word-break:break-all; line-height:1.5;
+}
+.pa-card-neg {
+  font-family:var(--font-mono); font-size:10px; color:var(--red);
+  background:var(--red-dim); border:1px solid rgba(200,32,0,0.12);
+  border-radius:var(--radius-sm); padding:3px 8px;
+  word-break:break-all; line-height:1.5;
+}
+.pa-card-neg::before { content:'✕  '; opacity:0.5; }
+.pa-card-tags { display:flex; flex-wrap:wrap; gap:3px; }
+.pa-tag {
+  font-family:var(--font-mono); font-size:8px; letter-spacing:0.1em;
+  text-transform:uppercase; color:var(--muted);
+  background:var(--surface-v); border:1px solid var(--border);
+  border-radius:var(--radius-sm); padding:1px 5px;
+}
+.pa-card-actions {
+  display:grid; grid-template-columns:1fr auto;
+  gap:var(--sp-2); margin-top:var(--sp-1);
+}
+
+/* ── Card custom badge ── */
+.pa-card-custom-badge {
+  display:inline-block; font-family:var(--font-mono); font-size:7px;
+  letter-spacing:0.1em; text-transform:uppercase; color:var(--muted);
+  border:1px solid var(--border); border-radius:var(--radius-sm);
+  padding:1px 4px; margin-left:4px; vertical-align:middle;
+}
+
+/* ── Slot badge on cards ── */
+.pa-slot-badge {
+  display:inline-flex; align-items:center; justify-content:center;
+  width:14px; height:14px; border-radius:50%;
+  font-family:var(--font-mono); font-size:7px; font-weight:700;
+  color:#fff; flex-shrink:0;
+}
+
+/* =========================================================
+   BUTTONS
+========================================================= */
+.pa-btn {
+  font-family:var(--font-mono); font-size:10px; font-weight:500;
+  letter-spacing:0.1em; text-transform:uppercase;
+  padding:7px 12px; border-radius:var(--radius-sm);
+  border:1px solid var(--border); background:transparent;
+  color:var(--text-sub); cursor:pointer;
+  transition:all var(--trans); white-space:nowrap;
+  line-height:1;
+}
+.pa-btn:hover { background:var(--surface-v); color:var(--text); border-color:#AAAAAA; }
+.pa-btn-primary {
+  background:var(--accent); border-color:var(--accent);
+  color:#fff; font-weight:700;
+}
+.pa-btn-primary:hover { background:#333; border-color:#333; color:#fff; }
+.pa-btn-full { grid-column:1/-1; }
+
+/* =========================================================
+   BUILDER (Right Panel)
+========================================================= */
+.pa-builder {
+  border-left:1px solid var(--border);
+  display:flex; flex-direction:column; overflow:hidden;
+  background:var(--surface);
+}
+
+/* ── Builder Header ── */
+.pa-builder-head {
+  padding:0 var(--sp-4);
+  height:48px;
+  border-bottom:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between;
+  flex-shrink:0;
+}
+.pa-builder-title {
+  font-family:var(--font-display); font-size:13px;
+  letter-spacing:0.1em; color:var(--text);
+  display:flex; align-items:center; gap:var(--sp-2);
+}
+.pa-builder-badge {
+  display:inline-flex; align-items:center; justify-content:center;
+  min-width:18px; height:18px;
+  background:var(--accent); color:#fff;
+  font-family:var(--font-mono); font-size:9px; font-weight:700;
+  border-radius:9px; padding:0 5px;
+}
+.pa-builder-badge:empty { display:none; }
+.pa-builder-clear {
+  font-family:var(--font-mono); font-size:9px; letter-spacing:0.12em;
+  text-transform:uppercase; color:var(--muted);
+  background:none; border:none; cursor:pointer;
+  padding:4px 6px; border-radius:var(--radius-sm);
+  transition:all var(--trans);
+}
+.pa-builder-clear:hover { color:var(--red); background:var(--red-dim); }
+
+/* ── Builder Items ── */
+.pa-builder-items {
+  flex:1; overflow-y:auto;
+  padding:var(--sp-3) var(--sp-4);
+  display:flex; flex-direction:column; gap:6px;
+}
+.pa-builder-empty {
+  text-align:center;
+  padding:var(--sp-12) var(--sp-4);
+  color:var(--muted); font-size:11px;
+  line-height:2; font-family:var(--font-mono);
+  letter-spacing:0.04em;
+}
+
+/* ── Slot dividers in builder ── */
+.pa-builder-slot-head {
+  display:flex; align-items:center; gap:6px;
+  padding:10px 0 4px; margin-top:6px;
+}
+.pa-builder-slot-head:first-child { margin-top:0; }
+.pa-builder-slot-num {
+  font-family:var(--font-mono); font-size:8px; font-weight:700;
+  width:15px; height:15px;
+  display:inline-flex; align-items:center; justify-content:center;
+  border-radius:50%; flex-shrink:0; color:#fff;
+}
+.pa-builder-slot-label {
+  font-family:var(--font-mono); font-size:8px;
+  letter-spacing:0.16em; text-transform:uppercase; color:var(--muted);
+}
+
+/* ── Builder Item ── */
+.pa-builder-item {
+  display:flex; align-items:flex-start; gap:var(--sp-2);
+  background:var(--surface-v);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:10px 12px;
+  transition:border-color var(--trans);
+}
+.pa-builder-item:hover { border-color:#AAAAAA; }
+.pa-builder-item-body { flex:1; min-width:0; }
+.pa-builder-item-name {
+  font-family:var(--font-inter); font-size:12px; font-weight:600;
+  color:var(--text); margin-bottom:4px;
+  display:flex; align-items:center; gap:4px;
+}
+.pa-builder-item-prompt {
+  font-family:var(--font-mono); font-size:10px; color:var(--muted);
+  word-break:break-all; line-height:1.6;
+}
+.pa-builder-item-remove {
+  font-size:11px; color:var(--muted); background:none; border:none;
+  cursor:pointer; padding:2px 4px; line-height:1;
+  flex-shrink:0; margin-top:1px; transition:color var(--trans);
+}
+.pa-builder-item-remove:hover { color:var(--red); }
+
+/* =========================================================
+   NEGATIVE PROMPT SECTION
+========================================================= */
+.pa-neg-section {
+  border-top:1px solid var(--border);
+  padding:var(--sp-3) var(--sp-4);
+  flex-shrink:0;
+  background:var(--surface);
+}
+.pa-neg-label {
+  font-family:var(--font-mono); font-size:9px; letter-spacing:0.18em;
+  text-transform:uppercase; color:var(--red);
+  margin-bottom:var(--sp-2);
+  display:flex; align-items:center; justify-content:space-between;
+}
+.pa-neg-clear {
+  font-family:var(--font-mono); font-size:9px; color:var(--muted);
+  background:none; border:none; cursor:pointer;
+  padding:2px 4px; border-radius:var(--radius-sm);
+  transition:color var(--trans);
+}
+.pa-neg-clear:hover { color:var(--red); }
+.pa-neg-chips {
+  display:flex; flex-wrap:wrap; gap:4px;
+  margin-bottom:var(--sp-2);
+}
+.pa-neg-chip {
+  display:inline-flex; align-items:center; gap:4px;
+  font-family:var(--font-mono); font-size:9px;
+  color:var(--red); background:var(--red-dim);
+  border:1px solid rgba(200,32,0,0.18);
+  border-radius:var(--radius-sm); padding:2px 7px;
+}
+.pa-neg-chip-remove {
+  background:none; border:none; cursor:pointer;
+  color:rgba(200,32,0,0.4); font-size:9px; line-height:1;
+  padding:0; transition:color var(--trans);
+}
+.pa-neg-chip-remove:hover { color:var(--red); }
+.pa-neg-input-row {
+  display:grid; grid-template-columns:1fr auto; gap:var(--sp-2);
+}
+.pa-neg-input {
+  background:var(--surface-v);
+  border:1px solid rgba(200,32,0,0.2);
+  border-radius:var(--radius-sm); padding:6px 10px;
+  color:var(--text); font-family:var(--font-mono); font-size:11px;
+  outline:none; width:100%; transition:border-color var(--trans);
+}
+.pa-neg-input:focus { border-color:var(--red); }
+.pa-neg-input::placeholder { color:#D0A8A0; }
+
+/* =========================================================
+   CUSTOM PROMPT SECTION
+========================================================= */
+.pa-custom-section {
+  border-top:1px solid var(--border);
+  padding:var(--sp-3) var(--sp-4);
+  flex-shrink:0;
+  background:var(--surface);
+}
+.pa-custom-label {
+  font-family:var(--font-mono); font-size:9px; letter-spacing:0.2em;
+  text-transform:uppercase; color:var(--muted);
+  margin-bottom:var(--sp-2);
+}
+.pa-custom-fields { display:flex; flex-direction:column; gap:var(--sp-2); }
+.pa-custom-input {
+  background:var(--surface-v);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm); padding:6px 10px;
+  color:var(--text); font-family:var(--font-mono); font-size:11px;
+  outline:none; width:100%; transition:border-color var(--trans);
+}
+.pa-custom-input:focus { border-color:var(--border-focus); }
+.pa-custom-input::placeholder { color:var(--muted); }
+.pa-custom-row { display:grid; grid-template-columns:1fr auto; gap:var(--sp-2); }
+
+/* =========================================================
+   TOOL SWITCHER
+========================================================= */
+.pa-tool-switcher {
+  padding:var(--sp-3) var(--sp-4) 0;
+  flex-shrink:0;
+  border-top:1px solid var(--border);
+}
+.pa-tool-tabs {
+  display:grid; grid-template-columns:1fr 1fr 1fr; gap:2px;
+  background:var(--surface-v);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:3px;
+}
+.pa-tool-tab {
+  font-family:var(--font-mono); font-size:9px; font-weight:700;
+  letter-spacing:0.08em; text-transform:uppercase;
+  padding:6px 4px; border:none; border-radius:var(--radius-sm);
+  background:transparent; color:var(--muted);
+  cursor:pointer; transition:all var(--trans);
+  text-align:center; white-space:nowrap; overflow:hidden;
+  text-overflow:ellipsis;
+}
+.pa-tool-tab.is-active { background:var(--accent); color:#fff; }
+.pa-tool-tab:hover:not(.is-active) { color:var(--text); background:var(--surface-hov); }
+.pa-tool-desc {
+  font-family:var(--font-mono); font-size:9px; color:var(--muted);
+  text-align:center; padding:var(--sp-2) 0 var(--sp-1);
+  letter-spacing:0.06em;
+}
+
+/* =========================================================
+   PARAMS
+========================================================= */
+.pa-params {
+  padding:var(--sp-3) var(--sp-4);
+  flex-shrink:0;
+  background:var(--surface-v);
+  border-top:1px solid var(--border);
+}
+.pa-params-grid {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:var(--sp-2); margin-top:var(--sp-2);
+}
+.pa-param-group { display:flex; flex-direction:column; gap:3px; }
+.pa-param-label {
+  font-family:var(--font-mono); font-size:8px; letter-spacing:0.14em;
+  text-transform:uppercase; color:var(--muted);
+}
+.pa-param-input {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm); padding:5px 8px;
+  color:var(--text); font-family:var(--font-mono); font-size:11px;
+  outline:none; width:100%; transition:border-color var(--trans);
+  appearance:none;
+}
+.pa-param-input:focus { border-color:var(--border-focus); }
+
+/* =========================================================
+   OUTPUT
+========================================================= */
+.pa-output-label {
+  font-family:var(--font-mono); font-size:9px; letter-spacing:0.18em;
+  text-transform:uppercase; color:var(--muted); margin-bottom:4px;
+}
+.pa-builder-output {
+  border-top:1px solid var(--border);
+  padding:var(--sp-4);
+  display:flex; flex-direction:column; gap:var(--sp-3);
+  flex-shrink:0;
+  background:var(--surface);
+}
+.pa-output-text {
+  font-family:var(--font-mono); font-size:11px; color:var(--text-sub);
+  background:var(--surface-v);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:10px 12px;
+  line-height:1.7; word-break:break-all;
+  min-height:80px; resize:none; width:100%; outline:none;
+  transition:border-color var(--trans);
+}
+.pa-output-text:focus { border-color:var(--border-focus); }
+.pa-output-actions {
+  display:grid; grid-template-columns:1fr auto; gap:var(--sp-2);
+}
+
+/* =========================================================
+   TOAST
+========================================================= */
+.pa-toast {
+  position:fixed; bottom:var(--sp-6); left:50%;
+  transform:translateX(-50%) translateY(12px);
+  background:var(--accent); color:#fff;
+  border-radius:var(--radius-sm);
+  padding:9px 20px;
+  font-family:var(--font-mono); font-size:11px; letter-spacing:0.08em;
+  z-index:9999; opacity:0;
+  transition:all 280ms ease; pointer-events:none;
+  white-space:nowrap;
+}
+.pa-toast.is-show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* =========================================================
+   EMPTY STATE
+========================================================= */
+.pa-no-result {
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  padding:var(--sp-12) var(--sp-8);
+  gap:var(--sp-3); color:var(--muted); text-align:center;
+  grid-column:1/-1;
+}
+.pa-no-result-icon { font-size:28px; opacity:0.25; }
+.pa-no-result-text {
+  font-family:var(--font-mono); font-size:11px;
+  letter-spacing:0.08em; line-height:1.8;
+}
+
+/* =========================================================
+   MODAL
+========================================================= */
+.pa-modal-overlay {
+  position:fixed; inset:0;
+  background:rgba(0,0,0,0.4);
+  backdrop-filter:blur(4px);
+  z-index:500; display:none;
+  align-items:center; justify-content:center;
+}
+.pa-modal-overlay.is-open { display:flex; }
+.pa-modal {
+  background:var(--surface);
+  border:1px solid #CCCCCC;
+  border-radius:var(--radius);
+  width:480px; max-width:94vw;
+  box-shadow:0 8px 40px rgba(0,0,0,0.15);
+}
+.pa-modal-head {
+  padding:var(--sp-4) var(--sp-6);
+  border-bottom:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between;
+}
+.pa-modal-title {
+  font-family:var(--font-display); font-size:14px;
+  letter-spacing:0.1em; color:var(--text);
+}
+.pa-modal-close {
+  background:none; border:none; font-size:16px;
+  color:var(--muted); cursor:pointer; padding:3px 6px;
+  border-radius:var(--radius-sm); transition:color var(--trans); line-height:1;
+}
+.pa-modal-close:hover { color:var(--text); }
+.pa-modal-body {
+  padding:var(--sp-6);
+  display:flex; flex-direction:column; gap:var(--sp-4);
+  max-height:70vh; overflow-y:auto;
+}
+.pa-modal-field { display:flex; flex-direction:column; gap:var(--sp-2); }
+.pa-modal-field-label {
+  font-family:var(--font-mono); font-size:9px; letter-spacing:0.18em;
+  text-transform:uppercase; color:var(--muted);
+}
+.pa-modal-input,
+.pa-modal-select {
+  background:var(--surface-v);
+  border:1px solid var(--border); border-radius:var(--radius-sm);
+  padding:9px 12px; color:var(--text); font-family:var(--font-body);
+  font-size:13px; outline:none; width:100%; transition:border-color var(--trans);
+}
+.pa-modal-input:focus, .pa-modal-select:focus { border-color:var(--border-focus); }
+.pa-modal-input::placeholder { color:var(--muted); }
+.pa-modal-select {
+  appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23888'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 12px center;
+  padding-right:32px; cursor:pointer;
+}
+.pa-modal-cat-row { display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-3); }
+.pa-modal-footer {
+  padding:var(--sp-4) var(--sp-6);
+  border-top:1px solid var(--border);
+  display:flex; gap:var(--sp-3); justify-content:flex-end;
+}
+.pa-modal-hint {
+  font-family:var(--font-mono); font-size:9px;
+  color:var(--muted); line-height:1.7;
+}
+
+/* =========================================================
+   REVERSE PANEL
+========================================================= */
+.pa-reverse-input-wrap { display:flex; gap:var(--sp-3); margin-bottom:var(--sp-6); }
+.pa-reverse-input {
+  flex:1; background:var(--surface);
+  border:1px solid var(--border); border-radius:var(--radius-sm);
+  padding:10px 14px; color:var(--text);
+  font-family:var(--font-mono); font-size:12px;
+  outline:none; transition:border-color var(--trans);
+}
+.pa-reverse-input:focus { border-color:var(--border-focus); }
+.pa-reverse-input::placeholder { color:var(--muted); }
+
+/* ── Panels ── */
+.pa-panel { display:none; }
+.pa-panel.is-active { display:flex; }
+.pa-dict-panel { }
+
+/* =========================================================
+   GUIDE PANEL
+========================================================= */
+.pa-guide-wrap {
+  display:grid; grid-template-columns:172px 1fr;
+  min-height:calc(100vh - 52px);
+  max-width:1100px; margin:0 auto;
+  width:100%; padding:var(--sp-8) var(--sp-6); gap:var(--sp-8);
+}
+.pa-guide-nav {
+  position:sticky; top:calc(52px + var(--sp-8));
+  height:fit-content;
+  display:flex; flex-direction:column; gap:2px;
+}
+.pa-guide-nav-label {
+  font-family:var(--font-mono); font-size:9px; letter-spacing:0.2em;
+  text-transform:uppercase; color:var(--muted);
+  padding:0 var(--sp-2); margin-bottom:var(--sp-2);
+}
+.pa-guide-nav-item {
+  font-family:var(--font-mono); font-size:10px; color:var(--muted);
+  text-decoration:none; padding:5px var(--sp-2);
+  border-radius:var(--radius-sm); transition:all var(--trans);
+  letter-spacing:0.04em;
+}
+.pa-guide-nav-item:hover { color:var(--text); background:var(--surface-hov); }
+.pa-guide-body { display:flex; flex-direction:column; gap:var(--sp-6); }
+.pa-guide-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); padding:var(--sp-6);
+}
+.pa-guide-section-num {
+  font-family:var(--font-mono); font-size:9px; letter-spacing:0.2em;
+  color:var(--muted); margin-bottom:var(--sp-2);
+}
+.pa-guide-title {
+  font-family:var(--font-display); font-size:18px; letter-spacing:0.06em;
+  color:var(--text); margin-bottom:var(--sp-4);
+}
+.pa-guide-desc {
+  font-size:13px; color:var(--text-sub); line-height:1.8; margin-bottom:var(--sp-4);
+}
+.pa-guide-feature-grid {
+  display:grid; grid-template-columns:repeat(4,1fr);
+  gap:var(--sp-3); margin-top:var(--sp-2);
+}
+.pa-guide-feature {
+  background:var(--surface-v); border:1px solid var(--border);
+  border-radius:var(--radius); padding:var(--sp-4);
+  display:flex; flex-direction:column; gap:var(--sp-2);
+}
+.pa-guide-feature-icon { font-size:18px; }
+.pa-guide-feature-name { font-family:var(--font-inter); font-size:12px; font-weight:600; color:var(--text); }
+.pa-guide-feature-desc { font-size:11px; color:var(--muted); line-height:1.6; }
+.pa-guide-slots { display:flex; flex-direction:column; gap:var(--sp-2); margin-top:var(--sp-2); }
+.pa-guide-slot {
+  display:flex; align-items:center; gap:var(--sp-3);
+  padding:8px var(--sp-3);
+  background:var(--surface-v); border:1px solid var(--border); border-radius:var(--radius-sm);
+}
+.pa-guide-slot-num {
+  width:22px; height:22px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-mono); font-size:10px; font-weight:700;
+  color:#fff; flex-shrink:0;
+}
+.pa-guide-slot-label { font-family:var(--font-inter); font-size:12px; font-weight:600; color:var(--text); }
+.pa-guide-slot-cats { font-family:var(--font-mono); font-size:9px; color:var(--muted); margin-top:1px; }
+.pa-guide-table-wrap { overflow-x:auto; }
+.pa-guide-table { width:100%; border-collapse:collapse; font-size:12px; }
+.pa-guide-table thead tr { background:var(--accent); color:#fff; }
+.pa-guide-table th {
+  font-family:var(--font-mono); font-size:9px; letter-spacing:0.12em;
+  text-transform:uppercase; padding:8px 12px; text-align:left; font-weight:600;
+}
+.pa-guide-table td {
+  padding:8px 12px; border-bottom:1px solid var(--border);
+  color:var(--text-sub); line-height:1.6; vertical-align:top;
+}
+.pa-guide-table td:first-child {
+  font-family:var(--font-mono); font-size:10px; color:var(--text); white-space:nowrap;
+}
+.pa-guide-table code {
+  font-family:var(--font-mono); font-size:10px;
+  background:var(--surface-v); border:1px solid var(--border);
+  border-radius:var(--radius-sm); padding:1px 5px; color:var(--text-sub);
+}
+.pa-guide-note {
+  margin-top:var(--sp-4); padding:var(--sp-3) var(--sp-4);
+  background:var(--accent-dim); border-left:2px solid var(--accent);
+  border-radius:0 var(--radius-sm) var(--radius-sm) 0;
+  font-size:12px; color:var(--text-sub); line-height:1.7;
+}
+.pa-guide-faq-list { display:flex; flex-direction:column; gap:var(--sp-4); }
+.pa-guide-faq { border-left:2px solid var(--border); padding-left:var(--sp-4); }
+.pa-guide-faq-q { font-family:var(--font-inter); font-size:13px; font-weight:600; color:var(--text); margin-bottom:var(--sp-2); }
+.pa-guide-faq-a { font-size:12px; color:var(--text-sub); line-height:1.8; }
+
+/* =========================================================
+   MOBILE — 底部タブナビ
+========================================================= */
+.pa-bottom-nav { display:none; }
+
+@media (max-width:640px) {
+  .pa-header { padding:0 var(--sp-4); height:48px; }
+  .pa-nav-label, .pa-version { display:none; }
+  .pa-logo { font-size:14px; }
+  .pa-tabs { gap:1px; }
+  .pa-tab { font-size:9px; padding:5px 9px; }
+
+  .pa-dict-panel {
+    display:flex; flex-direction:column;
+    height:calc(100vh - 48px - 56px);
+  }
+  .pa-layout {
+    grid-template-columns:1fr; grid-template-rows:1fr;
+    height:100%; overflow:hidden; position:relative;
+  }
+  .pa-side, .pa-main, .pa-builder {
+    display:none !important; border:none !important;
+    height:100%; overflow-y:auto;
+  }
+  .pa-side.mob-active,
+  .pa-main.mob-active,
+  .pa-builder.mob-active { display:flex !important; }
+
+  .pa-side.mob-active { flex-direction:column; overflow:hidden; }
+  .pa-side-inner { overflow-y:auto; flex:1; }
+
+  .pa-main.mob-active {
+    flex-direction:column;
+    padding:var(--sp-3); gap:var(--sp-3);
+    padding-bottom:var(--sp-3);
+  }
+  .pa-main-head { flex-direction:column; align-items:flex-start; gap:var(--sp-2); }
+  .pa-main-title { font-size:16px; }
+  .pa-grid { grid-template-columns:repeat(2,1fr); gap:var(--sp-2); }
+  .pa-card { padding:var(--sp-3); }
+  .pa-card-name { font-size:12px; }
+  .pa-card-desc { display:none; }
+
+  .pa-builder.mob-active { flex-direction:column; }
+  .pa-builder-items { flex:1; min-height:80px; }
+
+  /* Bottom Nav */
+  .pa-bottom-nav {
+    display:flex; position:fixed; bottom:0; left:0; right:0;
+    z-index:200; height:56px;
+    background:var(--surface); border-top:1px solid var(--border);
+  }
+  .pa-bottom-tab {
+    flex:1; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:3px;
+    background:none; border:none; cursor:pointer;
+    position:relative; transition:background var(--trans);
+  }
+  .pa-bottom-tab:active { background:var(--surface-v); }
+  .pa-bottom-tab-icon { font-size:16px; color:var(--muted); transition:color var(--trans); line-height:1; }
+  .pa-bottom-tab-label {
+    font-family:var(--font-mono); font-size:8px; letter-spacing:0.1em;
+    color:var(--muted); transition:color var(--trans);
+  }
+  .pa-bottom-tab.is-active .pa-bottom-tab-icon,
+  .pa-bottom-tab.is-active .pa-bottom-tab-label { color:var(--accent); }
+  .pa-bottom-tab.is-active::after {
+    content:''; position:absolute; top:0; left:20%; right:20%;
+    height:2px; background:var(--accent); border-radius:0 0 2px 2px;
+  }
+  .pa-bottom-tab-badge {
+    position:absolute; top:5px; right:calc(50% - 20px);
+    background:var(--accent); color:#fff;
+    font-family:var(--font-mono); font-size:8px; font-weight:700;
+    min-width:15px; height:15px; border-radius:8px; padding:0 4px;
+    display:none; align-items:center; justify-content:center;
+  }
+  .pa-bottom-tab-badge.has-items { display:flex; }
+
+  /* Guide / Reverse */
+  .pa-guide-wrap { grid-template-columns:1fr; padding:var(--sp-4); gap:var(--sp-4); }
+  .pa-guide-nav { position:static; flex-direction:row; flex-wrap:wrap; gap:4px; }
+  .pa-guide-feature-grid { grid-template-columns:1fr 1fr; }
+  .pa-guide-card { padding:var(--sp-4); }
+  #panel-reverse { padding:var(--sp-4); }
+}
+
+/* Tablet */
+@media (min-width:641px) and (max-width:1024px) {
+  .pa-layout { grid-template-columns:180px 1fr 260px; }
+}
+
+/* =========================================================
+   WIZARD MODE
+========================================================= */
+.pa-wizard {
+  display:none;
+  grid-template-columns:56px 1fr;
+  height:calc(100vh - 52px);
+  overflow:hidden;
+}
+.pa-wizard.is-active { display:grid; }
+
+/* ── Rail ── */
+.wz-rail {
+  border-right:1px solid var(--border);
+  background:var(--surface);
+  display:flex; flex-direction:column;
+  align-items:center;
+  padding:var(--sp-4) 0;
+  gap:var(--sp-2);
+  overflow-y:auto;
+}
+.wz-step-btn {
+  width:34px; height:34px;
+  border-radius:50%;
+  border:2px solid transparent;
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-mono); font-size:10px; font-weight:700;
+  color:rgba(255,255,255,0.45);
+  cursor:pointer;
+  transition:all var(--trans);
+  position:relative; flex-shrink:0;
+}
+.wz-step-btn:hover { color:#fff; opacity:0.85; }
+.wz-step-btn.is-active {
+  color:#fff;
+  border-color:rgba(255,255,255,0.55);
+  box-shadow:0 0 0 2px var(--bg);
+  transform:scale(1.06);
+  opacity:1;
+}
+.wz-step-btn.has-items::after {
+  content:'';
+  position:absolute; top:-3px; right:-3px;
+  width:10px; height:10px;
+  background:#22BB66; border-radius:50%;
+  border:1.5px solid var(--surface);
+}
+.wz-rail-divider {
+  width:24px; height:1px;
+  background:var(--border);
+  margin:var(--sp-1) 0;
+}
+
+/* ── Body ── */
+.wz-body {
+  display:flex; flex-direction:column;
+  overflow:hidden; background:var(--bg);
+}
+
+/* ── Step Head ── */
+.wz-head {
+  flex-shrink:0;
+  padding:var(--sp-4) var(--sp-6);
+  border-bottom:1px solid var(--border);
+  background:var(--surface);
+  display:flex; align-items:center;
+  justify-content:space-between;
+  gap:var(--sp-4);
+  min-height:68px;
+}
+.wz-step-meta { min-width:0; }
+.wz-eyebrow {
+  font-family:var(--font-mono); font-size:9px;
+  letter-spacing:0.2em; text-transform:uppercase;
+  color:var(--muted); margin-bottom:2px;
+}
+.wz-title {
+  font-family:var(--font-display); font-size:22px;
+  letter-spacing:0.06em; color:var(--text);
+  line-height:1.1; margin-bottom:2px;
+}
+.wz-sub {
+  font-family:var(--font-mono); font-size:10px;
+  color:var(--muted); letter-spacing:0.04em;
+}
+.wz-head-right {
+  display:flex; align-items:center;
+  gap:var(--sp-3); flex-shrink:0;
+}
+.wz-search {
+  background:var(--surface-v);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:7px 12px; color:var(--text);
+  font-family:var(--font-body); font-size:12px;
+  outline:none; width:180px;
+  transition:border-color var(--trans);
+}
+.wz-search:focus { border-color:var(--border-focus); }
+.wz-search::placeholder { color:var(--muted); }
+.wz-count {
+  font-family:var(--font-mono); font-size:10px;
+  color:var(--muted); white-space:nowrap;
+  min-width:56px; text-align:right;
+}
+
+/* ── Category Pills ── */
+.wz-pills {
+  flex-shrink:0;
+  padding:var(--sp-2) var(--sp-6);
+  display:flex; flex-wrap:wrap; gap:5px;
+  border-bottom:1px solid var(--border);
+  background:var(--surface);
+  min-height:44px; align-items:center;
+}
+.wz-pill {
+  font-family:var(--font-mono); font-size:9px;
+  letter-spacing:0.1em; text-transform:uppercase;
+  padding:4px 10px;
+  border:1px solid var(--border); border-radius:20px;
+  background:var(--surface-v); color:var(--text-sub);
+  cursor:pointer; transition:all var(--trans); white-space:nowrap;
+}
+.wz-pill:hover { background:var(--surface-hov); color:var(--text); border-color:#AAAAAA; }
+.wz-pill.is-active { background:var(--accent); color:#fff; border-color:var(--accent); }
+.wz-pill-count { opacity:0.5; font-size:8px; margin-left:2px; }
+
+/* ── Cards area ── */
+.wz-cards {
+  flex:1; overflow-y:auto;
+  padding:var(--sp-4) var(--sp-6);
+}
+.wz-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(200px,1fr));
+  gap:var(--sp-3); align-content:start;
+}
+.pa-card.is-added {
+  border-color:#22BB66;
+  background:rgba(34,187,102,0.04);
+}
+.pa-card.is-added .pa-btn-success {
+  background:rgba(0,119,68,0.1);
+  border-color:var(--green); color:var(--green);
+}
+
+/* ── Review ── */
+.wz-review {
+  flex:1; overflow-y:auto;
+  padding:var(--sp-5) var(--sp-6);
+  display:none;
+}
+.wz-review.is-active { display:block; }
+.wz-review-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:var(--sp-4); align-content:start;
+}
+.wz-review-card {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:var(--sp-5);
+  display:flex; flex-direction:column; gap:var(--sp-3);
+}
+.wz-review-card.full { grid-column:1/-1; }
+.wz-review-card-title {
+  font-family:var(--font-mono); font-size:9px;
+  letter-spacing:0.2em; text-transform:uppercase; color:var(--muted);
+}
+.wz-slot-summary { display:flex; flex-direction:column; gap:4px; }
+.wz-slot-row {
+  display:flex; align-items:flex-start; gap:var(--sp-2);
+  padding:5px 0; border-bottom:1px solid var(--border);
+}
+.wz-slot-row:last-child { border-bottom:none; }
+.wz-slot-badge {
+  width:20px; height:20px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-mono); font-size:8px; font-weight:700;
+  color:#fff; flex-shrink:0; margin-top:1px;
+}
+.wz-slot-items {
+  font-family:var(--font-mono); font-size:10px;
+  color:var(--text-sub); line-height:1.7; flex:1;
+}
+.wz-slot-empty { color:var(--muted); font-style:italic; opacity:0.7; }
+
+/* ── Bottom Bar ── */
+.wz-bottom {
+  flex-shrink:0; height:68px;
+  border-top:1px solid var(--border);
+  background:var(--surface);
+  display:flex; align-items:center;
+  padding:0 var(--sp-6); gap:var(--sp-4);
+}
+.wz-chips-wrap {
+  flex:1; display:flex; align-items:center;
+  gap:var(--sp-2); overflow:hidden; min-width:0;
+}
+.wz-chips-label {
+  font-family:var(--font-mono); font-size:9px;
+  letter-spacing:0.12em; text-transform:uppercase;
+  color:var(--muted); flex-shrink:0;
+}
+.wz-chips {
+  display:flex; gap:5px; overflow-x:auto;
+  flex:1; scrollbar-width:none; padding-bottom:1px;
+}
+.wz-chips::-webkit-scrollbar { display:none; }
+.wz-chip {
+  display:inline-flex; align-items:center; gap:4px;
+  font-family:var(--font-mono); font-size:9px;
+  color:var(--text); background:var(--surface-v);
+  border:1px solid var(--border); border-radius:20px;
+  padding:3px 8px; white-space:nowrap; flex-shrink:0;
+}
+.wz-chip-rm {
+  background:none; border:none; cursor:pointer;
+  color:var(--muted); font-size:9px; line-height:1;
+  padding:0; margin-left:2px;
+  transition:color var(--trans);
+}
+.wz-chip-rm:hover { color:var(--red); }
+.wz-nav { display:flex; gap:5px; flex-shrink:0; }
+
+/* ── Wizard toggle button ── */
+.pa-wizard-btn {
+  font-family:var(--font-mono); font-size:10px; font-weight:700;
+  letter-spacing:0.1em; text-transform:uppercase;
+  padding:5px 13px;
+  border:1px solid var(--border); border-radius:var(--radius);
+  background:transparent; color:var(--muted);
+  cursor:pointer; transition:all var(--trans);
+}
+.pa-wizard-btn:hover { color:var(--text); border-color:#AAAAAA; }
+.pa-wizard-btn.is-active {
+  background:var(--accent); border-color:var(--accent); color:#fff;
+}
+
+/* ── Wizard mobile ── */
+@media (max-width:640px) {
+  .wz-rail { display:none; }
+  .pa-wizard { grid-template-columns:1fr; }
+  .wz-head { padding:var(--sp-3) var(--sp-4); flex-direction:column; align-items:flex-start; gap:var(--sp-2); min-height:auto; }
+  .wz-head-right { width:100%; }
+  .wz-search { width:100%; }
+  .wz-pills { padding:var(--sp-2) var(--sp-4); }
+  .wz-cards { padding:var(--sp-3) var(--sp-4); }
+  .wz-grid { grid-template-columns:repeat(2,1fr); gap:var(--sp-2); }
+  .wz-bottom { padding:0 var(--sp-4); gap:var(--sp-2); }
+  .wz-chips-wrap { display:none; }
+  .wz-nav .pa-btn { font-size:9px; padding:6px 8px; }
+  .wz-review { padding:var(--sp-4); }
+  .wz-review-grid { grid-template-columns:1fr; }
+}
+
+/* =========================================================
+   LOADING SCREEN — A-03 (knowledge base init)
+========================================================= */
+.kb-loading {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  transition: opacity 250ms ease, visibility 250ms ease;
+}
+.kb-loading.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+.kb-loading-logo {
+  font-family: var(--font-display);
+  font-size: 26px;
+  letter-spacing: 0.08em;
+  color: var(--text);
+}
+.kb-loading-sub {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.kb-loading-bar {
+  width: 220px; height: 2px;
+  background: var(--border);
+  border-radius: 1px;
+  overflow: hidden;
+}
+.kb-loading-bar-fill {
+  width: 0%; height: 100%;
+  background: var(--accent);
+  transition: width 200ms ease;
+}
+.kb-loading-progress {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-sub);
+  letter-spacing: 0.06em;
+}
+.kb-error {
+  background: var(--red-dim);
+  border: 1px solid var(--red);
+  color: var(--red);
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  max-width: 440px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.6;
+}
+.kb-error-title { font-weight: 700; margin-bottom: 6px; }
+.kb-error code { background: rgba(0,0,0,0.05); padding: 1px 4px; border-radius: 2px; }
+.kb-retry-btn {
+  margin-top: 10px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  padding: 8px 18px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.kb-retry-btn:hover { background: #333; }
+
+</style>
+</head>
+<body>
+
+<!-- =========================================================
+     KNOWLEDGE BASE LOADING SCREEN — CSV fetch (PH1/PH2)
+========================================================= -->
+<div id="kbLoading" class="kb-loading" role="status" aria-live="polite">
+  <div class="kb-loading-logo">KITACORE / PON-DASHI BUILDER+</div>
+  <div class="kb-loading-sub">Loading knowledge base...</div>
+  <div class="kb-loading-bar"><div class="kb-loading-bar-fill" id="kbLoadingFill"></div></div>
+  <div class="kb-loading-progress" id="kbLoadingText">読み込み中...</div>
+</div>
+
+
+<!-- =========================================================
+     HEADER
+========================================================= -->
+<header class="pa-header">
+  <div class="pa-header-left">
+    <span class="pa-nav-label">01. TOOL</span>
+    <div class="pa-logo">ポン出し<span>ビルダー＋</span></div>
+    <span class="pa-version">v2.0</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:var(--sp-3);">
+  <button class="pa-wizard-btn" id="btnDeck">🎴 DECK</button>
+  <button class="pa-wizard-btn" id="btnWizard">⚡ WIZARD</button>
+  <div class="pa-tabs" id="mainTabs">
+    <button class="pa-tab is-active" data-panel="dict">辞典</button>
+    <button class="pa-tab" data-panel="reverse">逆引き</button>
+    <button class="pa-tab" data-panel="guide">使い方</button>
+  </div>
+  </div>
+</header>
+
+<!-- =========================================================
+     DICT PANEL
+========================================================= -->
+<div class="pa-panel is-active pa-dict-panel" id="panel-dict">
+  <div class="pa-layout" id="paLayout">
+
+    <!-- Sidebar -->
+    <aside class="pa-side">
+      <div class="pa-search-wrap">
+        <input class="pa-search" id="searchInput" type="search" placeholder="日本語で検索..." autocomplete="off">
+      </div>
+      <div class="pa-side-inner">
+        <div class="pa-side-section">
+          <div class="pa-side-label">CATEGORY</div>
+          <div id="catList"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="pa-main" id="paMain">
+      <div class="pa-main-head">
+        <div class="pa-main-head-left">
+          <div class="pa-main-eyebrow" id="mainCatLabel">プロンプト辞典</div>
+          <div class="pa-main-title" id="mainTitle">辞典一覧</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:var(--sp-3);">
+          <span class="pa-main-count" id="mainCount">— items</span>
+          <button class="pa-btn" id="btnImport" style="font-size:10px;padding:6px 12px;">↑ 読み込み</button>
+          <button class="pa-btn" id="btnExport" style="font-size:10px;padding:6px 12px;">↓ 書き出し</button>
+          <input type="file" id="importFileInput" accept=".json" style="display:none;">
+          <button class="pa-btn pa-btn-primary" id="btnOpenModal" style="font-size:10px;padding:6px 12px;">＋ カード追加</button>
+        </div>
+      </div>
+      <div class="pa-grid" id="cardGrid"></div>
+    </main>
+
+    <!-- Builder -->
+    <aside class="pa-builder">
+      <div class="pa-builder-head">
+        <div class="pa-builder-title">
+          BUILDER <span class="pa-builder-badge" id="builderBadge"></span>
+        </div>
+        <button class="pa-builder-clear" id="btnClear">ALL CLEAR</button>
+      </div>
+
+      <div class="pa-builder-items" id="builderItems">
+        <div class="pa-builder-empty" id="builderEmpty">
+          カードを追加すると<br>ここに並びます
+        </div>
+      </div>
+
+      <!-- Negative Prompt -->
+      <div class="pa-neg-section">
+        <div class="pa-neg-label">
+          NEGATIVE PROMPT
+          <button class="pa-neg-clear" id="btnNegClear">CLEAR</button>
+        </div>
+        <div class="pa-neg-chips" id="negChips"></div>
+        <div class="pa-neg-input-row">
+          <input class="pa-neg-input" id="negInput" type="text" placeholder="除外したい要素を英語で..." autocomplete="off">
+          <button class="pa-btn" id="btnNegAdd" style="border-color:var(--red);color:var(--red);">＋</button>
+        </div>
+      </div>
+
+      <!-- Custom Prompt Input -->
+      <div class="pa-custom-section">
+        <div class="pa-custom-label">CUSTOM PROMPT</div>
+        <div class="pa-custom-fields">
+          <input class="pa-custom-input" id="customName" type="text" placeholder="名前（例: オリジナル設定）" autocomplete="off">
+          <select class="pa-custom-input" id="customSlot" style="cursor:pointer;">
+            <option value="1">① Core Subject</option>
+            <option value="2">② Subject Details</option>
+            <option value="3">③ Action & Pose</option>
+            <option value="4">④ Setting</option>
+            <option value="5">⑤ Lighting</option>
+            <option value="6">⑥ Camera</option>
+            <option value="7" selected>⑦ Aesthetic</option>
+          </select>
+          <div class="pa-custom-row">
+            <input class="pa-custom-input" id="customPrompt" type="text" placeholder="プロンプトを入力（英語・日本語OK）..." autocomplete="off">
+            <button class="pa-btn pa-btn-primary" id="btnCustomAdd">＋</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tool Switcher -->
+      <div class="pa-tool-switcher">
+        <div class="pa-tool-tabs" id="toolTabs">
+          <button class="pa-tool-tab is-active" data-tool="midjourney">MIDJOURNEY</button>
+          <button class="pa-tool-tab" data-tool="gpt">GPT IMAGE 2</button>
+          <button class="pa-tool-tab" data-tool="nanobana">NANO BANANA</button>
+        </div>
+        <div class="pa-tool-desc" id="toolDesc">--flags 形式 / Midjourney v6</div>
+      </div>
+
+      <div class="pa-params">
+        <div class="pa-output-label">PARAMS</div>
+
+        <!-- Midjourney params -->
+        <div id="params-midjourney" class="pa-params-grid">
+          <div class="pa-param-group">
+            <label class="pa-param-label">AR</label>
+            <input class="pa-param-input" id="paramAR" value="9:16">
+          </div>
+          <div class="pa-param-group">
+            <label class="pa-param-label">STYLIZE</label>
+            <input class="pa-param-input" id="paramStylize" value="250">
+          </div>
+          <div class="pa-param-group">
+            <label class="pa-param-label">CHAOS</label>
+            <input class="pa-param-input" id="paramChaos" value="8">
+          </div>
+          <div class="pa-param-group" style="grid-column:1/-1;">
+            <label class="pa-param-label">MODEL</label>
+            <select class="pa-param-input" id="paramVersion" style="cursor:pointer;">
+              <option value="v:8.1">v8.1</option>
+              <option value="v:8">v8.0 Alpha</option>
+              <option value="v:7">v7</option>
+              <option value="v:6.1" selected>v6.1</option>
+              <option value="niji:7">niji 7</option>
+              <option value="niji:6">niji 6</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- GPT-Image-2 params -->
+        <div id="params-gpt" class="pa-params-grid" style="display:none">
+          <div class="pa-param-group">
+            <label class="pa-param-label">SIZE</label>
+            <select class="pa-param-input" id="paramGptSize" style="cursor:pointer;">
+              <option value="1024x1024">1:1 (1024×1024)</option>
+              <option value="1536x1024">3:2 (1536×1024)</option>
+              <option value="1024x1536" selected>2:3 (1024×1536)</option>
+              <option value="auto">Auto</option>
+            </select>
+          </div>
+          <div class="pa-param-group">
+            <label class="pa-param-label">QUALITY</label>
+            <select class="pa-param-input" id="paramGptQuality" style="cursor:pointer;">
+              <option value="auto" selected>Auto</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Nano Banana 2 params -->
+        <div id="params-nanobana" class="pa-params-grid" style="display:none">
+          <div class="pa-param-group" style="grid-column:1/-1;">
+            <label class="pa-param-label">ASPECT RATIO</label>
+            <select class="pa-param-input" id="paramNbAR" style="cursor:pointer;">
+              <option value="">指定なし</option>
+              <option value="16:9">16:9 横長</option>
+              <option value="9:16" selected>9:16 縦長</option>
+              <option value="1:1">1:1 正方形</option>
+              <option value="4:3">4:3</option>
+              <option value="3:4">3:4</option>
+              <option value="2:3">2:3</option>
+              <option value="3:2">3:2</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="pa-builder-output">
+        <div class="pa-output-label">GENERATED PROMPT</div>
+        <textarea class="pa-output-text" id="outputText" rows="5"></textarea>
+        <div class="pa-output-actions">
+          <button class="pa-btn pa-btn-primary" id="btnCopy">COPY PROMPT</button>
+          <button class="pa-btn" id="btnReset" style="color:var(--muted);">RESET</button>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+<!-- =========================================================
+     WIZARD MODE
+========================================================= -->
+<div class="pa-wizard" id="paWizard">
+
+  <!-- Step Rail -->
+  <div class="wz-rail" id="wzRail"></div>
+
+  <!-- Wizard Body -->
+  <div class="wz-body">
+
+    <!-- Step Head -->
+    <div class="wz-head">
+      <div class="wz-step-meta">
+        <div class="wz-eyebrow" id="wzEyebrow">STEP 1 / 7</div>
+        <div class="wz-title" id="wzTitle">Core Subject</div>
+        <div class="wz-sub" id="wzSub">主役 — キャラ・武器</div>
+      </div>
+      <div class="wz-head-right">
+        <input class="wz-search" id="wzSearch" type="search" placeholder="このステップを検索...">
+        <span class="wz-count" id="wzCount">0 選択</span>
+      </div>
+    </div>
+
+    <!-- Category Pills -->
+    <div class="wz-pills" id="wzPills"></div>
+
+    <!-- Cards area -->
+    <div class="wz-cards" id="wzCardsArea"></div>
+
+    <!-- Review area -->
+    <div class="wz-review" id="wzReview"></div>
+
+    <!-- Bottom Nav Bar -->
+    <div class="wz-bottom">
+      <div class="wz-chips-wrap">
+        <span class="wz-chips-label" id="wzChipsLabel">このステップ:</span>
+        <div class="wz-chips" id="wzChips"></div>
+      </div>
+      <div class="wz-nav">
+        <button class="pa-btn" id="wzPrev">← 前へ</button>
+        <button class="pa-btn" id="wzSkip" style="color:var(--muted)">スキップ</button>
+        <button class="pa-btn pa-btn-primary" id="wzNext">次へ →</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</div>
+
+
+<!-- ── MOBILE: 底部ナビ ── -->
+<nav class="pa-bottom-nav" id="bottomNav">
+  <button class="pa-bottom-tab is-active" data-col="side">
+    <span class="pa-bottom-tab-icon">☰</span>
+    <span class="pa-bottom-tab-label">カテゴリ</span>
+  </button>
+  <button class="pa-bottom-tab" data-col="main">
+    <span class="pa-bottom-tab-icon">◫</span>
+    <span class="pa-bottom-tab-label">カード</span>
+  </button>
+  <button class="pa-bottom-tab" data-col="builder">
+    <span class="pa-bottom-tab-icon">⊞</span>
+    <span class="pa-bottom-tab-label">Builder</span>
+    <span class="pa-bottom-tab-badge" id="bottomNavBadge"></span>
+  </button>
+</nav>
+
+<!-- =========================================================
+     REVERSE PANEL
+========================================================= -->
+<div class="pa-panel" id="panel-reverse" style="padding: var(--sp-6); flex-direction: column; gap: var(--sp-6);">
+  <div style="max-width: 600px; margin: 0 auto; width: 100%;">
+    <div class="pa-main-eyebrow">REVERSE LOOKUP</div>
+    <div class="pa-main-title" style="margin-bottom: var(--sp-6);">英語から逆引き</div>
+    <div class="pa-reverse-input-wrap">
+      <input class="pa-reverse-input" id="reverseInput" type="text" placeholder="英語プロンプト（例: cyberpunk city）を入力...">
+      <button class="pa-btn pa-btn-primary" id="btnReverse">検索</button>
+    </div>
+    <div id="reverseResult"></div>
+  </div>
+</div>
+
+<!-- =========================================================
+     GUIDE PANEL
+========================================================= -->
+<div class="pa-panel" id="panel-guide" style="flex-direction:column;overflow-y:auto;background:var(--bg);height:calc(100vh - 52px);">
+  <div class="pa-guide-wrap">
+
+    <!-- TOC nav -->
+    <nav class="pa-guide-nav">
+      <div class="pa-guide-nav-label">CONTENTS</div>
+      <a class="pa-guide-nav-item" href="#g01">01 — ツール概要</a>
+      <a class="pa-guide-nav-item" href="#g02">02 — なぜ構造化プロンプトか</a>
+      <a class="pa-guide-nav-item" href="#g03">03 — 7スロット構造</a>
+      <a class="pa-guide-nav-item" href="#g04">04 — 辞典の使い方</a>
+      <a class="pa-guide-nav-item" href="#g05">05 — Builder の使い方</a>
+      <a class="pa-guide-nav-item" href="#g06">06 — Negative Prompt</a>
+      <a class="pa-guide-nav-item" href="#g07">07 — ツール切り替え</a>
+      <a class="pa-guide-nav-item" href="#g08">08 — カスタムカード追加</a>
+      <a class="pa-guide-nav-item" href="#g09">09 — 出力・コピー</a>
+      <a class="pa-guide-nav-item" href="#g10">10 — モバイル操作</a>
+      <a class="pa-guide-nav-item" href="#g11">11 — FAQ</a>
+    </nav>
+
+    <!-- Content -->
+    <div class="pa-guide-body">
+
+      <!-- 01 -->
+      <section class="pa-guide-card" id="g01">
+        <div class="pa-guide-section-num">01</div>
+        <h2 class="pa-guide-title">ポン出しビルダー＋ とは</h2>
+        <p class="pa-guide-desc">AI画像生成のためのプロンプト辞典＆ビルダーツール。カードをクリックして積み上げるだけで、構造的に正しいプロンプトが自動で生成されます。Midjourney・GPT-Image-2・Nano Banana 2 の3ツールに対応。</p>
+        <div class="pa-guide-feature-grid">
+          <div class="pa-guide-feature">
+            <div class="pa-guide-feature-icon">📖</div>
+            <div class="pa-guide-feature-name">プロンプト辞典</div>
+            <div class="pa-guide-feature-desc">200以上のプロンプトをカテゴリ別に収録</div>
+          </div>
+          <div class="pa-guide-feature">
+            <div class="pa-guide-feature-icon">🔧</div>
+            <div class="pa-guide-feature-name">Builder</div>
+            <div class="pa-guide-feature-desc">カードを積んで①〜⑦順に自動整列</div>
+          </div>
+          <div class="pa-guide-feature">
+            <div class="pa-guide-feature-icon">🔍</div>
+            <div class="pa-guide-feature-name">逆引き検索</div>
+            <div class="pa-guide-feature-desc">英語プロンプトから該当カードを発見</div>
+          </div>
+          <div class="pa-guide-feature">
+            <div class="pa-guide-feature-icon">✎</div>
+            <div class="pa-guide-feature-name">カスタム追加</div>
+            <div class="pa-guide-feature-desc">独自カードをカテゴリ付きで登録可能</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 -->
+      <section class="pa-guide-card" id="g02">
+        <div class="pa-guide-section-num">02</div>
+        <h2 class="pa-guide-title">なぜ構造化プロンプトか</h2>
+        <p class="pa-guide-desc">Midjourney と Nano Banana、それぞれの公式ガイドが「プロンプトに含めるべき要素」を明示しています。このツールの7スロットはその推奨要素と対応するように設計されています。</p>
+
+        <div style="margin-bottom:var(--sp-4);">
+          <div style="font-family:var(--font-mono);font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted);margin-bottom:var(--sp-3);">各公式ガイドの推奨要素</div>
+          <div class="pa-guide-table-wrap">
+            <table class="pa-guide-table">
+              <thead><tr><th>ツール</th><th>公式が挙げる構成要素</th><th>出典</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><strong>Midjourney</strong></td>
+                  <td>Subject（主役）/ Medium（画法・媒体）/ Environment（環境）/ Lighting（照明）/ Color（色）/ Mood（感情・雰囲気）/ Composition（構図）</td>
+                  <td>Prompt Basics — docs.midjourney.com</td>
+                </tr>
+                <tr>
+                  <td><strong>Nano Banana</strong></td>
+                  <td>[Subject] + [Action] + [Location/context] + [Composition] + [Style]</td>
+                  <td>Ultimate prompting guide — Google Cloud Blog（2026年3月）</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div style="margin-bottom:var(--sp-4);">
+          <div style="font-family:var(--font-mono);font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted);margin-bottom:var(--sp-3);">このツールの7スロットとの対応</div>
+          <div class="pa-guide-table-wrap">
+            <table class="pa-guide-table">
+              <thead><tr><th>スロット</th><th>Midjourney公式</th><th>Nano Banana公式</th></tr></thead>
+              <tbody>
+                <tr><td>① Core Subject</td><td>Subject</td><td>Subject</td></tr>
+                <tr><td>② Subject Details</td><td>（Subject の詳細）</td><td>（Subject の詳細）</td></tr>
+                <tr><td>③ Action & Pose</td><td>—</td><td>Action</td></tr>
+                <tr><td>④ Setting</td><td>Environment</td><td>Location / Context</td></tr>
+                <tr><td>⑤ Lighting</td><td>Lighting / Color</td><td>—</td></tr>
+                <tr><td>⑥ Camera</td><td>Composition</td><td>Composition</td></tr>
+                <tr><td>⑦ Aesthetic</td><td>Medium / Mood</td><td>Style</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="pa-guide-note">💡 Nano Banana公式は順序も明示しています（Subject → Action → Location → Composition → Style）。このツールの出力順はその考え方に沿っています。なお Midjourney 公式は「シンプルで短いプロンプトが最も良い結果を出すことが多い」とも述べており、要素を詰め込みすぎないことも重要です。</div>
+      </section>
+
+      <!-- 03 -->
+      <section class="pa-guide-card" id="g03">
+        <div class="pa-guide-section-num">03</div>
+        <h2 class="pa-guide-title">7スロット・フレームワーク</h2>
+        <p class="pa-guide-desc">プロンプトは以下の順序で並べることでAIの解釈ブレを最小化できます。このツールは選択したカードを自動的にこの順序で整列・出力します。</p>
+        <div class="pa-guide-slots">
+          <div class="pa-guide-slot"><span class="pa-guide-slot-num" style="background:#B22000">①</span><div><div class="pa-guide-slot-label">Core Subject — 主役</div><div class="pa-guide-slot-cats">キャラ・武器</div></div></div>
+          <div class="pa-guide-slot"><span class="pa-guide-slot-num" style="background:#B25000">②</span><div><div class="pa-guide-slot-label">Subject Details — 主役の詳細</div><div class="pa-guide-slot-cats">外見・髪型・目・表情・服装・小物</div></div></div>
+          <div class="pa-guide-slot"><span class="pa-guide-slot-num" style="background:#7A6800">③</span><div><div class="pa-guide-slot-label">Action & Pose — 行動・配置</div><div class="pa-guide-slot-cats">アクション・ポーズ</div></div></div>
+          <div class="pa-guide-slot"><span class="pa-guide-slot-num" style="background:#006633">④</span><div><div class="pa-guide-slot-label">Setting — 環境</div><div class="pa-guide-slot-cats">ジャンル・世界観・背景</div></div></div>
+          <div class="pa-guide-slot"><span class="pa-guide-slot-num" style="background:#004C99">⑤</span><div><div class="pa-guide-slot-label">Lighting — 照明・色</div><div class="pa-guide-slot-cats">光・色</div></div></div>
+          <div class="pa-guide-slot"><span class="pa-guide-slot-num" style="background:#4A1A99">⑥</span><div><div class="pa-guide-slot-label">Camera — カメラ仕様</div><div class="pa-guide-slot-cats">アングル・構図・主役配置</div></div></div>
+          <div class="pa-guide-slot"><span class="pa-guide-slot-num" style="background:#333333">⑦</span><div><div class="pa-guide-slot-label">Aesthetic — 媒体・美学</div><div class="pa-guide-slot-cats">画法・デザイン・感情・エフェクト・品質</div></div></div>
+        </div>
+      </section>
+
+      <!-- 03 -->
+      <section class="pa-guide-card" id="g04">
+        <div class="pa-guide-section-num">04</div>
+        <h2 class="pa-guide-title">辞典の使い方</h2>
+        <div class="pa-guide-table-wrap">
+          <table class="pa-guide-table">
+            <thead><tr><th>操作</th><th>場所</th><th>説明</th></tr></thead>
+            <tbody>
+              <tr><td>カテゴリ絞り込み</td><td>左サイドバー</td><td>①〜⑦のスロット別にグループ化されたボタンをクリック。アクティブなカテゴリが黒反転で表示される</td></tr>
+              <tr><td>キーワード検索</td><td>左上の検索欄</td><td>日本語でカード名・説明・タグ・英語プロンプトを横断検索。入力と同時にリアルタイムで絞り込み</td></tr>
+              <tr><td>Builderに追加</td><td>各カード</td><td>カード下部の「＋ Builder」ボタンをクリック。同じカードを重複追加しようとすると警告が出る</td></tr>
+              <tr><td>プロンプトをコピー</td><td>各カード</td><td>「コピー」ボタンでそのカードのプロンプトのみを即座にクリップボードへ</td></tr>
+              <tr><td>カードのスロット確認</td><td>各カード左上</td><td>色付き丸バッジ（①〜⑦）でどのスロットに属するか一目でわかる</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 04 -->
+      <section class="pa-guide-card" id="g05">
+        <div class="pa-guide-section-num">05</div>
+        <h2 class="pa-guide-title">Builder の使い方</h2>
+        <p class="pa-guide-desc">右パネルがBuilderエリア。追加したカードがスロット①〜⑦順に自動整列され、GENERATED PROMPTに反映されます。</p>
+        <div class="pa-guide-table-wrap">
+          <table class="pa-guide-table">
+            <thead><tr><th>操作</th><th>説明</th></tr></thead>
+            <tbody>
+              <tr><td>カードの追加</td><td>辞典カードの「＋ Builder」をクリック。Builderに即追加されスロット順で整列される</td></tr>
+              <tr><td>カードの削除</td><td>Builderアイテム右の「✕」をクリック。そのカードに紐付いたネガティブプロンプトも同時に自動削除される</td></tr>
+              <tr><td>全クリア</td><td>Builderヘッダーの「ALL CLEAR」ボタン</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="margin-top:var(--sp-4);">
+          <div class="pa-guide-note">💡 一部カードには <strong>neg（ネガティブ推奨値）</strong> が設定されており、「＋ Builder」で追加すると同時に NEGATIVE PROMPT にも自動追加されます。カードを削除すると紐付きのネガティブも連動して消えます。</div>
+        </div>
+
+        <div style="margin-top:var(--sp-6);">
+          <div style="font-family:var(--font-mono);font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:var(--muted);margin-bottom:var(--sp-3);">辞典にないプロンプトを使いたい場合 — 2つの方法</div>
+          <div class="pa-guide-slots" style="gap:var(--sp-3);">
+
+            <div class="pa-guide-slot" style="flex-direction:column;align-items:flex-start;gap:var(--sp-2);padding:var(--sp-4);">
+              <div style="display:flex;align-items:center;gap:var(--sp-2);">
+                <span style="font-family:var(--font-mono);font-size:10px;font-weight:700;background:var(--accent);color:#fff;padding:2px 8px;border-radius:2px;">方法 A</span>
+                <span style="font-family:var(--font-inter);font-size:13px;font-weight:600;color:var(--text);">CUSTOM PROMPT（Builder直打ち）</span>
+              </div>
+              <p style="font-size:12px;color:var(--text-sub);line-height:1.7;margin:0;">Builderパネル下部の入力欄に直接記入してBuilderに追加する方法。辞典には登録されず、このセッション限りの一時的な追加になります。素早く試したいときに最適。</p>
+              <div class="pa-guide-table-wrap" style="width:100%;">
+                <table class="pa-guide-table">
+                  <thead><tr><th>フィールド</th><th>内容</th></tr></thead>
+                  <tbody>
+                    <tr><td>名前</td><td>Builder内での表示名（省略可）</td></tr>
+                    <tr><td>スロット</td><td>①〜⑦で出力順を指定。後から変更不可</td></tr>
+                    <tr><td>英語プロンプト</td><td>AIに送る文字列（日本語もOK）。Enterキーでも追加できる</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="pa-guide-slot" style="flex-direction:column;align-items:flex-start;gap:var(--sp-2);padding:var(--sp-4);">
+              <div style="display:flex;align-items:center;gap:var(--sp-2);">
+                <span style="font-family:var(--font-mono);font-size:10px;font-weight:700;background:var(--surface-v);color:var(--text);border:1px solid var(--border);padding:2px 8px;border-radius:2px;">方法 B</span>
+                <span style="font-family:var(--font-inter);font-size:13px;font-weight:600;color:var(--text);">＋ カード追加（辞典に登録）</span>
+              </div>
+              <p style="font-size:12px;color:var(--text-sub);line-height:1.7;margin:0;">メインエリア右上の「＋ カード追加」ボタンからモーダルを開き、カテゴリ・名前・プロンプトを入力して辞典に登録する方法。登録後は辞典カードとして一覧に表示され、通常のカードと同様に使えます（ページ再読み込みまで有効）。</p>
+              <div class="pa-guide-note" style="margin-top:0;width:100%;">→ 詳細は <strong>07 — カスタムカード追加</strong> を参照</div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- 05 -->
+      <section class="pa-guide-card" id="g06">
+        <div class="pa-guide-section-num">06</div>
+        <h2 class="pa-guide-title">Negative Prompt</h2>
+        <p class="pa-guide-desc">生成画像から除外したい要素を指定する機能です。Builderの上部にある NEGATIVE PROMPT セクションと、サイドバー下部の赤い NEGATIVEカテゴリの2つから操作できます。</p>
+
+        <div class="pa-guide-table-wrap">
+          <table class="pa-guide-table">
+            <thead><tr><th>操作</th><th>場所</th><th>説明</th></tr></thead>
+            <tbody>
+              <tr><td>直接入力で追加</td><td>Builder — NEGATIVE PROMPT欄</td><td>除外したい要素を英語で入力して「＋」ボタン（または Enter）で追加。チップ形式で表示される</td></tr>
+              <tr><td>辞典から追加</td><td>サイドバー → NEGATIVEカテゴリ</td><td>「品質劣化」「解剖ミス」「スタイル除外」「背景除外」「汎用セット」の5カテゴリを収録。カードの「✕ Negative」ボタンで追加</td></tr>
+              <tr><td>チップを削除</td><td>Builder — NEGATIVEチップ</td><td>各チップ右の「✕」をクリックで個別削除</td></tr>
+              <tr><td>全クリア</td><td>Builder — NEGATIVE PROMPT欄右上</td><td>「CLEAR」ボタンでネガティブをすべて削除</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="margin-top:var(--sp-4);">
+          <div style="font-family:var(--font-mono);font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:var(--muted);margin-bottom:var(--sp-3);">ツール別の出力形式</div>
+          <div class="pa-guide-table-wrap">
+            <table class="pa-guide-table">
+              <thead><tr><th>ツール</th><th>Negativeの出力形式</th></tr></thead>
+              <tbody>
+                <tr><td>MIDJOURNEY</td><td><code>--no blurry, worst quality</code>（プロンプト末尾のフラグとして追加）</td></tr>
+                <tr><td>GPT-IMAGE 2</td><td><code>Avoid: blurry, worst quality</code>（プロンプト直後の行として追加）</td></tr>
+                <tr><td>NANO BANANA 2</td><td><code>Avoid: blurry, worst quality</code>（アスペクト比指定の後に追加）</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="pa-guide-note">💡 カードに neg フィールドが設定されている場合、「＋ Builder」で追加すると NEGATIVE にも自動追加されます。カードをBuilderから削除すると、紐付きのNegativeも連動して削除されます。</div>
+      </section>
+
+      <!-- 06 -->
+      <section class="pa-guide-card" id="g07">
+        <div class="pa-guide-section-num">07</div>
+        <h2 class="pa-guide-title">ツール切り替え</h2>
+        <p class="pa-guide-desc">PARAMSの上にある3タブでツールを切り替えると、出力フォーマットとパラメータ設定が変わります。</p>
+        <div class="pa-guide-table-wrap">
+          <table class="pa-guide-table">
+            <thead><tr><th>ツール</th><th>出力フォーマット</th><th>パラメータ</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>MIDJOURNEY</strong></td>
+                <td><code>prompt --ar 9:16 --stylize 250 --chaos 8 --v 6.1 --no xxx</code><br><small style="color:var(--muted);">niji選択時は <code>--niji 6</code> に自動切り替え</small></td>
+                <td>AR / Stylize / Chaos / MODEL</td>
+              </tr>
+              <tr>
+                <td><strong>GPT-IMAGE 2</strong></td>
+                <td><code>以下に従って画像を生成<br><br>prompt<br><br>Avoid: xxx</code><br>+ API params コメント</td>
+                <td>Size / Quality</td>
+              </tr>
+              <tr>
+                <td><strong>NANO BANANA 2</strong></td>
+                <td><code>以下に従って画像を生成<br><br>prompt, in a 9:16 aspect ratio<br><br>Avoid: xxx</code></td>
+                <td>Aspect Ratio</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pa-guide-note">💡 GPT-Image-2 と Nano Banana 2 は自然言語モデルのため、先頭に「以下に従って画像を生成」を自動挿入します。Negative Prompt がある場合のみ <code>Avoid:</code> 行が付加されます。</div>
+      </section>
+
+      <!-- 07 -->
+      <section class="pa-guide-card" id="g08">
+        <div class="pa-guide-section-num">08</div>
+        <h2 class="pa-guide-title">カスタムカード追加</h2>
+        <p class="pa-guide-desc">辞典にない独自プロンプトをカードとして登録できます。登録したカードはサイドバーに表示され、通常のカードと同様に使用できます。</p>
+        <div class="pa-guide-table-wrap">
+          <table class="pa-guide-table">
+            <thead><tr><th>フィールド</th><th>入力内容</th><th>備考</th></tr></thead>
+            <tbody>
+              <tr><td>カテゴリ（選択）</td><td>既存カテゴリから選ぶ</td><td>手入力と排他。選択を優先</td></tr>
+              <tr><td>カテゴリ（手入力）</td><td>新規カテゴリ名（例: オリジナル）</td><td>入力するとサイドバーに自動追加される</td></tr>
+              <tr><td>スロット</td><td>①〜⑦のどれか</td><td>手入力カテゴリ使用時に出力順序を決める</td></tr>
+              <tr><td>名前 ＊</td><td>カードに表示する名前</td><td>必須項目</td></tr>
+              <tr><td>説明</td><td>カードに表示する説明文（日本語可）</td><td>省略可</td></tr>
+              <tr><td>プロンプト（英語）＊</td><td>AI に送るテキスト（日本語もOK）</td><td>必須項目。出力に直接使用される</td></tr>
+              <tr><td>ネガティブプロンプト（英語）</td><td>このカード使用時に自動でNegativeに追加したい除外語</td><td>省略可。カードをBuilderに追加した瞬間にNEGATIVEへ自動追加される</td></tr>
+              <tr><td>タグ</td><td>カンマ区切りのタグ（例: 都市, 近未来）</td><td>検索対象になる</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="margin-top:var(--sp-6);">
+          <div style="font-family:var(--font-mono);font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:var(--muted);margin-bottom:var(--sp-3);">カスタムカードの保存と読み込み</div>
+          <div class="pa-guide-table-wrap">
+            <table class="pa-guide-table">
+              <thead><tr><th>ボタン</th><th>場所</th><th>説明</th></tr></thead>
+              <tbody>
+                <tr><td>↓ 書き出し</td><td>メインエリア右上</td><td>現在のカスタムカードをすべてJSONファイルとしてダウンロード。ファイル名に日付が入る</td></tr>
+                <tr><td>↑ 読み込み</td><td>メインエリア右上</td><td>書き出したJSONを選択してカスタムカードを復元。IDが重複するカードはスキップされる</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="pa-guide-note">⚠️ 書き出していないカスタムカードはページを再読み込みすると消えます。次回も使いたいカードは必ず書き出してください。読み込んだカードはそのセッション中のみ有効で、再読み込み後はまた読み込み操作が必要です。</div>
+      </section>
+
+      <!-- 08 -->
+      <section class="pa-guide-card" id="g09">
+        <div class="pa-guide-section-num">09</div>
+        <h2 class="pa-guide-title">出力・コピー</h2>
+        <div class="pa-guide-table-wrap">
+          <table class="pa-guide-table">
+            <thead><tr><th>操作</th><th>説明</th></tr></thead>
+            <tbody>
+              <tr><td>COPY PROMPT</td><td>GENERATED PROMPTの内容をクリップボードへコピー。file:// 環境でも動作するフォールバック付き</td></tr>
+              <tr><td>RESET</td><td>現在のツールのパラメータをデフォルト値に戻す。BuilderとNegativeの内容はクリアされない</td></tr>
+              <tr><td>テキストエリア直編集</td><td>GENERATED PROMPT は直接編集も可能。コピー前に微調整できる</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 09 -->
+      <section class="pa-guide-card" id="g10">
+        <div class="pa-guide-section-num">10</div>
+        <h2 class="pa-guide-title">モバイル操作</h2>
+        <p class="pa-guide-desc">スマートフォン（640px以下）では画面下部に3タブのナビゲーションバーが表示されます。各タブをタップして表示エリアを切り替えます。</p>
+        <div class="pa-guide-table-wrap">
+          <table class="pa-guide-table">
+            <thead><tr><th>タブ</th><th>表示内容</th></tr></thead>
+            <tbody>
+              <tr><td>☰ カテゴリ</td><td>左サイドバー（カテゴリ絞り込み・検索欄）</td></tr>
+              <tr><td>◫ カード</td><td>メインのカードグリッド</td></tr>
+              <tr><td>⊞ Builder</td><td>右パネル（Builder・NEGATIVE・PARAMS・出力）。追加済みカード数がバッジで表示される</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pa-guide-note">💡 辞典タブ・逆引きタブ・使い方タブの切り替えはヘッダー上部のタブから行います。モバイルナビはあくまでも「辞典」タブ内の3ペイン切り替え用です。</div>
+      </section>
+
+      <!-- 10 -->
+      <section class="pa-guide-card" id="g11">
+        <div class="pa-guide-section-num">11</div>
+        <h2 class="pa-guide-title">FAQ</h2>
+        <div class="pa-guide-faq-list">
+          <div class="pa-guide-faq">
+            <div class="pa-guide-faq-q">Q. カードを追加してもBuilderの順序が変わる？</div>
+            <div class="pa-guide-faq-a">A. 追加した順ではなく、スロット①〜⑦の順序で自動整列されます。例えば⑦（画法）を先に追加して①（キャラ）を後から追加しても、出力では①が先になります。</div>
+          </div>
+          <div class="pa-guide-faq">
+            <div class="pa-guide-faq-q">Q. コピーができない</div>
+            <div class="pa-guide-faq-a">A. ブラウザのクリップボードAPIが制限されている場合（file:// など）でも、フォールバック方式で動作します。それでも失敗する場合はテキストエリアを選択して手動でコピーしてください。</div>
+          </div>
+          <div class="pa-guide-faq">
+            <div class="pa-guide-faq-q">Q. 逆引き検索とは？</div>
+            <div class="pa-guide-faq-a">A. 「逆引き」タブで英語プロンプト（例: cyberpunk city）を入力すると、そのキーワードを含む辞典カードを検索できます。既存プロンプトを解析したいときに便利です。</div>
+          </div>
+          <div class="pa-guide-faq">
+            <div class="pa-guide-faq-q">Q. Midjourneyのスタイリッシュさを変えたい</div>
+            <div class="pa-guide-faq-a">A. PARAMSの「STYLIZE」値を変更してください。低いほど指示忠実（0〜100）、高いほど自由な表現（250〜1000）になります。デフォルトは250。</div>
+          </div>
+          <div class="pa-guide-faq">
+            <div class="pa-guide-faq-q">Q. カスタムカテゴリのスロットを変更したい</div>
+            <div class="pa-guide-faq-a">A. 現時点ではカード追加時にのみスロット指定できます。変更する場合は同名で再追加してください（ページ再読み込みでリセットされます）。</div>
+          </div>
+          <div class="pa-guide-faq">
+            <div class="pa-guide-faq-q">Q. 「構図：三分割法」と「主役配置」の違いは？</div>
+            <div class="pa-guide-faq-a">A. 「rule of thirds composition」は構図の雰囲気を指定するもので、主役が左右どちらの三分割線に置かれるかまでは制御しません。特に情報量の多いプロンプト（巨大な月・バストアップ・シネマティックなど）では、モデルが「キービジュアル」と解釈して中央構図に引っ張られやすくなります。主役を明確に左右に寄せたい場合は、構図カードと合わせて「主役配置」カテゴリの座標指定カードを追加するのが効果的です。それでも中央に寄ることはあります。</div>
+          </div>
+
+          <div class="pa-guide-faq">
+            <div class="pa-guide-faq-q">Q. 背景に巨大な月がある場合、主役が中央に引き寄せられる</div>
+            <div class="pa-guide-faq-a">A. 既知の問題です。巨大な月は背景の中心シンボルになりやすく、モデルが人物と月を同時に見せようとして中央構図を選びやすくなります。「主役配置」カテゴリの「左＋月を右に」「右＋月を左に」カードは、主役と月の位置を同時に指定することでこの引力に対抗します。</div>
+          </div>
+            <div class="pa-guide-faq-a">A. NEGATIVE PROMPTにチップが1つでもある状態でGENERATED PROMPTが自動更新されます。Midjourneyでは <code>--no</code> フラグ、GPT-Image-2とNano Banana 2では <code>Avoid:</code> 行として付加されます。チップが空の場合はどのツールでも出力に影響しません。</div>
+          </div>
+          <div class="pa-guide-faq">
+            <div class="pa-guide-faq-q">Q. カードを消したらNegativeも消えた</div>
+            <div class="pa-guide-faq-a">A. 仕様です。カード追加時に自動でNegativeにも登録されたプロンプト（カード連動Neg）は、そのカードをBuilderから削除すると同時に削除されます。NEGATIVE欄から手動で追加したものは削除されません。</div>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /.pa-guide-body -->
+  </div><!-- /.pa-guide-wrap -->
+</div>
+
+<!-- Modal: カスタムカード追加 -->
+<div class="pa-modal-overlay" id="modalOverlay">
+  <div class="pa-modal">
+    <div class="pa-modal-head">
+      <div class="pa-modal-title">CUSTOM CARD</div>
+      <button class="pa-modal-close" id="btnCloseModal">✕</button>
+    </div>
+    <div class="pa-modal-body">
+      <div class="pa-modal-cat-row">
+        <div class="pa-modal-field">
+          <label class="pa-modal-field-label">カテゴリ（選択）</label>
+          <select class="pa-modal-select" id="modalCatSelect">
+            <option value="">-- 選択 --</option>
+          </select>
+        </div>
+        <div class="pa-modal-field">
+          <label class="pa-modal-field-label">カテゴリ（手入力）</label>
+          <input class="pa-modal-input" id="modalCatCustom" type="text" placeholder="例: オリジナル">
+        </div>
+      </div>
+      <div class="pa-modal-field">
+        <label class="pa-modal-field-label">スロット（手入力カテゴリ時）</label>
+        <select class="pa-modal-select" id="modalSlot">
+          <option value="1">① Core Subject — 主役</option>
+          <option value="2">② Subject Details — 主役の詳細</option>
+          <option value="3">③ Action & Pose — 行動・配置</option>
+          <option value="4">④ Setting — 環境</option>
+          <option value="5">⑤ Lighting — 照明・色</option>
+          <option value="6">⑥ Camera — カメラ仕様</option>
+          <option value="7" selected>⑦ Aesthetic — 媒体・美学</option>
+        </select>
+      </div>
+      <div class="pa-modal-field">
+        <label class="pa-modal-field-label">名前 <span style="color:var(--red)">*</span></label>
+        <input class="pa-modal-input" id="modalName" type="text" placeholder="例: ネオ東京風" autocomplete="off">
+      </div>
+      <div class="pa-modal-field">
+        <label class="pa-modal-field-label">説明</label>
+        <input class="pa-modal-input" id="modalDesc" type="text" placeholder="例: 近未来的な和風都市のイメージ" autocomplete="off">
+      </div>
+      <div class="pa-modal-field">
+        <label class="pa-modal-field-label">プロンプト（英語） <span style="color:var(--red)">*</span></label>
+        <input class="pa-modal-input" id="modalPrompt" type="text" placeholder="例: neo Tokyo, futuristic Japanese city（日本語もOK）" autocomplete="off">
+      </div>
+      <div class="pa-modal-field">
+        <label class="pa-modal-field-label">ネガティブプロンプト（英語）</label>
+        <input class="pa-modal-input" id="modalNeg" type="text" placeholder="例: blurry, low quality, worst quality" autocomplete="off">
+      </div>
+      <div class="pa-modal-field">
+        <label class="pa-modal-field-label">タグ（カンマ区切り）</label>
+        <input class="pa-modal-input" id="modalTags" type="text" placeholder="例: 都市, 近未来, 和風" autocomplete="off">
+      </div>
+      <div class="pa-modal-hint">※ 手入力カテゴリはサイドバーに自動追加されます</div>
+    </div>
+    <div class="pa-modal-footer">
+      <button class="pa-btn" id="btnModalCancel">キャンセル</button>
+      <button class="pa-btn pa-btn-primary" id="btnModalSave">カードを追加</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: デッキ管理 (v2.0 RQ-06/RQ-08) -->
+<div class="pa-modal-overlay" id="deckModalOverlay">
+  <div class="pa-modal">
+    <div class="pa-modal-head">
+      <div class="pa-modal-title">🎴 DECK MANAGER</div>
+      <button class="pa-modal-close" id="btnCloseDeckModal">✕</button>
+    </div>
+    <div class="pa-modal-body">
+      <div class="pa-modal-field">
+        <label class="pa-modal-field-label">現在のデッキ</label>
+        <div id="deckStatusBox" style="background:var(--surface-v);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;font-family:var(--font-mono);font-size:10px;color:var(--text-sub);line-height:1.8;"></div>
+      </div>
+      <div class="pa-modal-field">
+        <label class="pa-modal-field-label">デッキ操作</label>
+        <div style="display:flex;flex-direction:column;gap:var(--sp-2);">
+          <button class="pa-btn pa-btn-primary" id="btnDeckReplace" style="padding:10px;">📂 デッキを読み込む（差し替え）</button>
+          <button class="pa-btn" id="btnDeckAppend" style="padding:10px;">＋ デッキを追加で読み込む</button>
+          <button class="pa-btn" id="btnDeckClearCache" style="padding:10px;border-color:rgba(200,32,0,0.3);color:var(--red);">🗑 記憶したデッキを削除（キャッシュクリア）</button>
+        </div>
+      </div>
+      <div class="pa-modal-hint">
+        ※ CSVは複数選択できます（1本化デッキ1枚でもOK）。<br>
+        ※ 読み込んだCSVは<strong>この端末のブラウザ内だけ</strong>で処理され、外部には一切送信されません。<br>
+        ※ 読み込んだデッキは端末に記憶され、次回から自動復元されます。
+      </div>
+    </div>
+    <div class="pa-modal-footer">
+      <button class="pa-btn" id="btnDeckModalClose2">閉じる</button>
+    </div>
+  </div>
+</div>
+<input type="file" id="deckFileInput" accept=".csv,text/csv" multiple style="display:none;">
+
+<!-- Toast -->
+<div class="pa-toast" id="toast"></div>
+
+<!-- =========================================================
+     DATA + LOGIC
+========================================================= -->
+<script>
+// =========================================================
+//  PROMPT DATA
+// =========================================================
+let PROMPT_DATA = [];  // populated by KnowledgeBase.init() from data/*.csv
+
+// =========================================================
+//  NEGATIVE PROMPT DATA
+// =========================================================
+let NEG_DATA = [];  // populated by KnowledgeBase.init() from data/neg.csv
+
+// PROMPT_DATAとNEG_DATAを統合する参照用
+function getAllData() { return [...PROMPT_DATA, ...NEG_DATA]; }
+function findItem(id) { return getAllData().find(d => d.id === id); }
+
+// =========================================================
+//  HTML ESCAPE — 第三者配布デッキCSV対策 (NF-06)
+// =========================================================
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => (
+    { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]
+  ));
+}
+
+// =========================================================
+//  CATEGORIES CONFIG
+//  v2.0: DEFAULT_* はフォールバック定義。実際の表示は
+//  CATEGORIES（live配列）で、デッキCSV / categories.csv から
+//  動的に拡張される（RQ-03 データ駆動）。
+// =========================================================
+const DEFAULT_CATEGORIES = [
+  { key:'all',         label:'すべて' },
+  { key:'genre',       label:'ジャンル' },
+  { key:'emotion',     label:'感情' },
+  { key:'designStyle', label:'デザイン' },
+  { key:'artStyle',    label:'画法' },
+  { key:'character',   label:'キャラ' },
+  { key:'appearance',  label:'外見' },
+  { key:'hairstyle',   label:'髪型' },
+  { key:'eyes',        label:'目' },
+  { key:'expression',  label:'表情' },
+  { key:'outfit',      label:'服装' },
+  { key:'weapon',      label:'武器' },
+  { key:'accessories', label:'小物・帽子' },
+  { key:'pose',        label:'ポーズ' },
+  { key:'action',      label:'アクション' },
+  { key:'angle',       label:'アングル' },
+  { key:'composition', label:'構図' },
+  { key:'subjectPosition', label:'主役配置' },
+  { key:'worldview',   label:'世界観' },
+  { key:'background',  label:'背景' },
+  { key:'lighting',    label:'光' },
+  { key:'color',       label:'色' },
+  { key:'effect',      label:'エフェクト' },
+  { key:'quality',     label:'品質' },
+  // ── ネガティブカテゴリ ──
+  { key:'neg_quality',   label:'品質劣化', isNeg:true },
+  { key:'neg_anatomy',   label:'解剖ミス', isNeg:true },
+  { key:'neg_style',     label:'スタイル除外', isNeg:true },
+  { key:'neg_background',label:'背景除外', isNeg:true },
+  { key:'neg_common',    label:'汎用セット', isNeg:true },
+];
+
+// live配列（リセット/拡張可能）
+let CATEGORIES = DEFAULT_CATEGORIES.map(c => ({ ...c }));
+
+// =========================================================
+//  SLOT SYSTEM — ① Subject → ⑦ Aesthetic
+// =========================================================
+const DEFAULT_SLOT_MAP = {
+  character:   1,
+  weapon:      1,
+  appearance:  2,
+  hairstyle:   2,
+  eyes:        2,
+  expression:  2,
+  outfit:      2,
+  accessories: 2,
+  action:      3,
+  pose:        3,
+  genre:       4,
+  worldview:   4,
+  background:  4,
+  lighting:    5,
+  color:       5,
+  angle:       6,
+  composition: 6,
+  subjectPosition: 6,
+  artStyle:    7,
+  designStyle: 7,
+  emotion:     7,
+  effect:      7,
+  quality:     7,
+  // negative categories → slot 9
+  neg_quality:    9,
+  neg_anatomy:    9,
+  neg_style:      9,
+  neg_background: 9,
+  neg_common:     9,
+};
+
+const SLOT_INFO = {
+  1: { num: '①', label: 'Core Subject',    sub: '主役',       color: '#B22000' },
+  2: { num: '②', label: 'Subject Details', sub: '主役の詳細', color: '#B25000' },
+  3: { num: '③', label: 'Action & Pose',   sub: '行動・配置', color: '#7A6800' },
+  4: { num: '④', label: 'Setting',         sub: '環境',       color: '#006633' },
+  5: { num: '⑤', label: 'Lighting',        sub: '照明・色',   color: '#004C99' },
+  6: { num: '⑥', label: 'Camera',          sub: 'カメラ仕様', color: '#4A1A99' },
+  7: { num: '⑦', label: 'Aesthetic',       sub: '媒体・美学', color: '#333333' },
+  9: { num: '✕', label: 'Negative',        sub: 'ネガティブ', color: '#C82000' },
+};
+
+// デッキCSV / categories.csv によるスロット上書き（RQ-03）
+const SLOT_OVERRIDES = {};
+
+function getSlot(cat, fallback) {
+  if (SLOT_OVERRIDES[cat] != null) return SLOT_OVERRIDES[cat];
+  if (DEFAULT_SLOT_MAP[cat] != null) return DEFAULT_SLOT_MAP[cat];
+  if (typeof cat === 'string' && cat.startsWith('neg')) return 9;
+  return fallback || 8;
+}
+
+// 未定義スロットにも汎用情報を返す（スロット可変化）
+const CIRCLED = ['⓪','①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩','⑪','⑫','⑬','⑭','⑮','⑯','⑰','⑱','⑲','⑳'];
+function getSlotInfo(slot) {
+  if (SLOT_INFO[slot]) return SLOT_INFO[slot];
+  return {
+    num: CIRCLED[slot] || String(slot),
+    label: 'Slot ' + slot,
+    sub: '拡張スロット',
+    color: '#5A5A5A',
+  };
+}
+
+// 現在使用中のポジティブスロット一覧（基本1-7 + デッキ定義の拡張スロット）
+function getActiveSlots() {
+  const slots = new Set([1, 2, 3, 4, 5, 6, 7]);
+  CATEGORIES.filter(c => c.key !== 'all' && !c.isNeg).forEach(c => {
+    const s = getSlot(c.key, c.slot);
+    if (s !== 9) slots.add(s);
+  });
+  return [...slots].sort((a, b) => a - b);
+}
+
+// スロット選択 <select> をデッキ構成に合わせて再構築
+function populateSlotSelect(selectEl, preferred) {
+  if (!selectEl) return;
+  const current = preferred != null ? String(preferred) : (selectEl.value || '7');
+  selectEl.innerHTML = getActiveSlots().map(s => {
+    const si = getSlotInfo(s);
+    return `<option value="${s}">${si.num} ${esc(si.label)} — ${esc(si.sub)}</option>`;
+  }).join('');
+  selectEl.value = [...selectEl.options].some(o => o.value === current) ? current : '7';
+}
+
+// =========================================================
+//  CATEGORY REGISTRY (v2.0) — デッキ駆動のカテゴリ管理
+// =========================================================
+function isNegCat(cat) {
+  const entry = CATEGORIES.find(c => c.key === cat);
+  if (entry) return !!entry.isNeg;
+  return typeof cat === 'string' && cat.startsWith('neg');
+}
+
+function resetCategories() {
+  CATEGORIES = DEFAULT_CATEGORIES.map(c => ({ ...c }));
+  Object.keys(SLOT_OVERRIDES).forEach(k => delete SLOT_OVERRIDES[k]);
+  Object.keys(CAT_LABEL_MAP).forEach(k => delete CAT_LABEL_MAP[k]);
+  CATEGORIES.forEach(c => { CAT_LABEL_MAP[c.key] = c.label; });
+}
+
+function upsertCategory(cat, def = {}) {
+  cat = String(cat || '').trim();
+  if (!cat || cat === 'all' || cat === 'params') return;
+  const neg = def.isNeg != null ? !!def.isNeg : cat.startsWith('neg');
+  let entry = CATEGORIES.find(c => c.key === cat);
+  if (!entry) {
+    entry = { key: cat, label: def.label || cat, dynamic: true };
+    if (neg) entry.isNeg = true;
+    CATEGORIES.push(entry);
+  } else if (def.label) {
+    entry.label = def.label;
+  }
+  if (def.order != null && def.order !== '') {
+    const o = parseInt(def.order, 10);
+    if (!isNaN(o)) entry.order = o;
+  }
+  if (def.slot != null && def.slot !== '') {
+    const s = parseInt(def.slot, 10);
+    if (!isNaN(s) && s >= 1) SLOT_OVERRIDES[cat] = s;
+  }
+  CAT_LABEL_MAP[cat] = entry.label;
+}
+
+function sortCategories() {
+  // 'all' 先頭 → ポジティブ（order昇順・未指定は元順）→ ネガティブ
+  const idx = new Map(CATEGORIES.map((c, i) => [c.key, i]));
+  CATEGORIES.sort((a, b) => {
+    if (a.key === 'all') return -1;
+    if (b.key === 'all') return 1;
+    if (!!a.isNeg !== !!b.isNeg) return a.isNeg ? 1 : -1;
+    const ao = a.order != null ? a.order : 100000 + idx.get(a.key);
+    const bo = b.order != null ? b.order : 100000 + idx.get(b.key);
+    return ao - bo;
+  });
+}
+
+// =========================================================
+//  KNOWLEDGE BASE — CSV LOADER (PH1)
+//  Replaces hardcoded PROMPT_DATA / NEG_DATA with CSV fetch.
+//  - BOM 除去 (NF-09)
+//  - フォーミュラインジェクション検出 (S-04)
+//  - RFC4180 ライクな CSV パーサ（クォート対応）
+// =========================================================
+const SecurityUtils = {
+  stripBOM(str) {
+    if (typeof str !== 'string') return str;
+    return str.charCodeAt(0) === 0xFEFF ? str.slice(1) : str;
+  },
+  detectFormulaInjection(term) {
+    if (!term || typeof term !== 'string') return false;
+    const first = term.trim().charAt(0);
+    return first === '=' || first === '+' || first === '@';
+    // 注: '-' は MJ フラグ (--ar 等) で正常に始まるため除外する
+  },
+  sanitizeId(id) {
+    return String(id || '').trim();
+  },
+};
+
+// CSV パーサ（カンマ・ダブルクォート・ダブルクォート内エスケープ ""）
+function parseCSV(text) {
+  text = SecurityUtils.stripBOM(text || '');
+  const rows = [];
+  let row = [];
+  let field = '';
+  let inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inQuotes) {
+      if (c === '"') {
+        if (text[i + 1] === '"') { field += '"'; i++; }
+        else { inQuotes = false; }
+      } else {
+        field += c;
+      }
+    } else {
+      if (c === '"' && field === '') { inQuotes = true; }
+      else if (c === ',') { row.push(field); field = ''; }
+      else if (c === '\r') { /* skip */ }
+      else if (c === '\n') { row.push(field); rows.push(row); row = []; field = ''; }
+      else { field += c; }
+    }
+  }
+  // last field/row
+  if (field !== '' || row.length > 0) {
+    row.push(field);
+    rows.push(row);
+  }
+  // strip trailing empty rows
+  while (rows.length && rows[rows.length - 1].every(v => v === '')) rows.pop();
+  return rows;
+}
+
+function csvToObjects(text) {
+  const rows = parseCSV(text);
+  if (rows.length < 2) return [];
+  const headers = rows[0].map(h => h.trim());
+  return rows.slice(1).map(r => {
+    const o = {};
+    headers.forEach((h, i) => { o[h] = r[i] !== undefined ? r[i] : ''; });
+    return o;
+  });
+}
+
+// CSV 1 行を PROMPT_DATA / NEG_DATA のオブジェクト形式へ正規化
+function rowToCard(row, sourceFile) {
+  const tags = (row.tags || '').split(',').map(t => t.trim()).filter(Boolean);
+  const cat = (row.cat || '').trim();
+  const catLabel = CAT_LABEL_MAP[cat] || cat;
+  return {
+    id: SecurityUtils.sanitizeId(row.id),
+    cat: cat,
+    catLabel: catLabel,
+    name: (row.name || '').trim(),
+    desc: (row.effect || '').trim(),
+    prompt: (row.term || '').trim(),
+    tags: tags,
+    _source: sourceFile,
+    _version: row.version || '',
+    _updated_at: row.updated_at || '',
+  };
+}
+
+// CATEGORIES から cat → label のマップを生成
+const CAT_LABEL_MAP = {};
+// （CATEGORIES 定義後に init で埋める）
+
+// 読み込み済みソースの記録（デッキ管理UI用）
+let LOADED_SOURCES = [];   // [{ name, cards }]
+let LOAD_MODE = 'none';    // 'fetch' | 'cache' | 'file' | 'sample' | 'none'
+
+const KnowledgeBase = {
+  // v1.x 後方互換: ローカルHTTPサーバ + data/ 自動fetch（NF-04）
+  files: [
+    { path: 'data/characters.csv' },
+    { path: 'data/styles.csv' },
+    { path: 'data/quality.csv' },
+    { path: 'data/neg.csv' },
+    { path: 'data/params.csv' },
+  ],
+  // 任意ファイル（無くてもエラーにしない）
+  optionalFiles: [
+    { path: 'data/categories.csv' },
+  ],
+
+  async fetchText(path) {
+    const res = await fetch(path, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`${path} fetch 失敗: HTTP ${res.status}`);
+    return await res.text();
+  },
+
+  // categories.csv 判定: cat/label/slot ヘッダを持ち term を持たない
+  isCategoriesSource(source, rows) {
+    if (/categories\.csv$/i.test(source.name)) return true;
+    if (!rows.length) return false;
+    const keys = Object.keys(rows[0]);
+    return keys.includes('cat') && keys.includes('label') && keys.includes('slot') && !keys.includes('term');
+  },
+
+  // ソース群（[{name, text}]）を取り込む。v2.0 の中核。
+  // ・行レベルルーティング: cat=neg_* → NEG / cat=params → スキップ / 他 → PROMPT
+  // ・行の cat_label / slot 列、categories.csv でカテゴリ・スロットを動的定義
+  ingestSources(sources, opts = {}) {
+    const append = !!opts.append;
+    let preservedCustoms = [];
+    let preservedCustomCats = [];
+    if (!append) {
+      // ユーザー作成のカスタムカード・カスタムカテゴリは差し替え後も維持
+      preservedCustoms = PROMPT_DATA.filter(d => d.custom);
+      preservedCustomCats = CATEGORIES.filter(c => c.custom);
+      PROMPT_DATA.length = 0;
+      NEG_DATA.length = 0;
+      resetCategories();
+      LOADED_SOURCES = [];
+    }
+
+    const warnings = [];
+    const parsed = sources.map(s => ({ source: s, rows: csvToObjects(s.text) }));
+
+    // pass 1: カテゴリ定義（categories.csv）
+    for (const p of parsed) {
+      if (this.isCategoriesSource(p.source, p.rows)) {
+        p.isCategories = true;
+        p.rows.forEach(r => upsertCategory(r.cat, { label: r.label, slot: r.slot, order: r.order }));
+      }
+    }
+
+    // pass 2: カード
+    const seenIds = new Set(getAllData().map(d => d.id)); // 重複id防止（追加読込時）
+    for (const p of parsed) {
+      if (p.isCategories) {
+        LOADED_SOURCES.push({ name: p.source.name, cards: 0, type: 'categories' });
+        continue;
+      }
+      let count = 0;
+      for (const row of p.rows) {
+        const cat = (row.cat || '').trim();
+        const id  = (row.id || '').trim();
+        if (!id || !cat) continue;
+        if (cat === 'params') continue; // パラメータUIは本体側定義（フォールバック）
+        if (seenIds.has(id)) {
+          warnings.push(`[${p.source.name}] id=${id}: 重複idのためスキップ`);
+          continue;
+        }
+        seenIds.add(id);
+
+        if (SecurityUtils.detectFormulaInjection(row.term)) {
+          warnings.push(`[${p.source.name}] id=${id}: term がフォーミュラ文字で始まる`);
+        }
+
+        // 行内カテゴリ定義（1本化デッキを自己完結にする）
+        upsertCategory(cat, { label: row.cat_label, slot: row.slot, order: row.cat_order });
+
+        const card = rowToCard(row, p.source.name);
+        if (row.deck) card._deck = row.deck;
+        if (isNegCat(cat)) NEG_DATA.push(card);
+        else PROMPT_DATA.push(card);
+        count++;
+      }
+      LOADED_SOURCES.push({ name: p.source.name, cards: count, type: 'deck' });
+    }
+
+    // カスタム資産の復元
+    preservedCustomCats.forEach(c => {
+      if (!CATEGORIES.find(x => x.key === c.key)) {
+        CATEGORIES.push(c);
+        CAT_LABEL_MAP[c.key] = c.label;
+      }
+    });
+    preservedCustoms.forEach(card => {
+      if (!PROMPT_DATA.find(d => d.id === card.id)) PROMPT_DATA.push(card);
+    });
+
+    sortCategories();
+
+    if (warnings.length) {
+      console.warn('[KnowledgeBase] フォーミュラインジェクション警告:', warnings);
+    }
+    return { promptCount: PROMPT_DATA.length, negCount: NEG_DATA.length, warnings };
+  },
+
+  // v1.x 互換: data/*.csv を fetch して取り込む
+  async initFromFetch(onProgress) {
+    const sources = [];
+    const errors = [];
+    let done = 0;
+    const total = this.files.length + this.optionalFiles.length;
+
+    for (const file of this.files) {
+      try {
+        sources.push({ name: file.path.split('/').pop(), text: await this.fetchText(file.path) });
+      } catch (e) {
+        errors.push(e.message);
+      }
+      done++;
+      if (typeof onProgress === 'function') onProgress(done, total, file.path);
+    }
+    for (const file of this.optionalFiles) {
+      try {
+        sources.push({ name: file.path.split('/').pop(), text: await this.fetchText(file.path) });
+      } catch (e) { /* 任意: 無視 */ }
+      done++;
+      if (typeof onProgress === 'function') onProgress(done, total, file.path);
+    }
+
+    if (errors.length) throw new Error(errors.join('\n'));
+    return this.ingestSources(sources);
+  },
+};
+
+// =========================================================
+//  DECK CACHE (v2.0 RQ-08 方式B) — localStorage 保持
+//  ※ 端末内のみ。外部送信はしない (RQ-07)
+// =========================================================
+const DeckCache = {
+  KEY: 'kitacore_deck_v2',
+  save(sources) {
+    try {
+      localStorage.setItem(this.KEY, JSON.stringify({
+        savedAt: new Date().toISOString(),
+        sources: sources.map(s => ({ name: s.name, text: s.text })),
+      }));
+      return true;
+    } catch (e) {
+      console.warn('[DeckCache] 保存失敗（容量超過の可能性）:', e);
+      return false;
+    }
+  },
+  load() {
+    try {
+      const raw = localStorage.getItem(this.KEY);
+      if (!raw) return null;
+      const o = JSON.parse(raw);
+      if (!o || !Array.isArray(o.sources) || !o.sources.length) return null;
+      return o;
+    } catch { return null; }
+  },
+  clear() {
+    try { localStorage.removeItem(this.KEY); } catch {}
+  },
+  info() {
+    const o = this.load();
+    return o ? { savedAt: o.savedAt, files: o.sources.map(s => s.name) } : null;
+  },
+};
+
+// ファイル選択 → ソース化（FileReader系・端末内処理のみ）
+async function readFilesAsSources(fileList) {
+  const sources = [];
+  for (const f of Array.from(fileList || [])) {
+    if (!/\.csv$/i.test(f.name)) continue;
+    sources.push({ name: f.name, text: await f.text() });
+  }
+  if (!sources.length) throw new Error('CSVファイルが選択されていません');
+  return sources;
+}
+
+
+// =========================================================
+//  STATE
+// =========================================================
+let state = {
+  query: '',
+  cat: 'all',
+  builder: [],
+  negative: [], // { id, text, fromCard }
+  tool: 'midjourney',
+  params: { ar: '9:16', stylize: '250', chaos: '8', version: 'v:6.1' }
+};
+
+// =========================================================
+//  DOM REFS
+// =========================================================
+const $catList     = document.getElementById('catList');
+const $cardGrid    = document.getElementById('cardGrid');
+const $mainCount   = document.getElementById('mainCount');
+const $mainCatLabel= document.getElementById('mainCatLabel');
+const $mainTitle   = document.getElementById('mainTitle');
+const $builderItems= document.getElementById('builderItems');
+const $builderEmpty= document.getElementById('builderEmpty');
+const $builderBadge= document.getElementById('builderBadge');
+const $outputText  = document.getElementById('outputText');
+const $searchInput = document.getElementById('searchInput');
+const $toast       = document.getElementById('toast');
+const $paramAR     = document.getElementById('paramAR');
+const $paramStylize= document.getElementById('paramStylize');
+const $paramChaos  = document.getElementById('paramChaos');
+const $paramVersion= document.getElementById('paramVersion');
+
+// =========================================================
+//  INIT
+// =========================================================
+function init() {
+  buildCatList();
+  renderCards();
+  renderBuilder();
+  updateOutput();
+
+  // search
+  $searchInput.addEventListener('input', (e) => {
+    state.query = e.target.value.trim();
+    renderCards();
+  });
+
+  // params — Midjourney
+  $paramAR.addEventListener('input', () => { state.params.ar = $paramAR.value; updateOutput(); });
+  $paramStylize.addEventListener('input', () => { state.params.stylize = $paramStylize.value; updateOutput(); });
+  $paramChaos.addEventListener('input', () => { state.params.chaos = $paramChaos.value; updateOutput(); });
+  $paramVersion.addEventListener('change', () => { state.params.version = $paramVersion.value; updateOutput(); });
+  // params — GPT / Nano Banana
+  document.getElementById('paramGptSize').addEventListener('change', updateOutput);
+  document.getElementById('paramGptQuality').addEventListener('change', updateOutput);
+  document.getElementById('paramNbAR').addEventListener('change', updateOutput);
+
+  // tool switcher
+  const TOOL_DESC = {
+    midjourney: '--flags 形式 / Midjourney v6',
+    gpt:        '自然言語 / GPT-Image-2',
+    nanobana:   '自然言語 + アスペクト比 / Nano Banana 2',
+  };
+  document.getElementById('toolTabs').addEventListener('click', (e) => {
+    const btn = e.target.closest('.pa-tool-tab');
+    if (!btn) return;
+    state.tool = btn.dataset.tool;
+    document.querySelectorAll('.pa-tool-tab').forEach(t => t.classList.remove('is-active'));
+    btn.classList.add('is-active');
+    document.getElementById('toolDesc').textContent = TOOL_DESC[state.tool];
+    // show/hide param panels
+    document.getElementById('params-midjourney').style.display = state.tool === 'midjourney' ? '' : 'none';
+    document.getElementById('params-gpt').style.display        = state.tool === 'gpt'        ? '' : 'none';
+    document.getElementById('params-nanobana').style.display   = state.tool === 'nanobana'   ? '' : 'none';
+    updateOutput();
+  });
+
+  // copy
+  document.getElementById('btnCopy').addEventListener('click', () => {
+    copyText($outputText.value);
+  });
+
+  // clear (ALL CLEAR clears builder + neg)
+  document.getElementById('btnClear').addEventListener('click', () => {
+    state.builder = [];
+    state.negative = [];
+    renderBuilder();
+    renderNegChips();
+    updateOutput();
+  });
+
+  // negative prompt
+  const $negInput = document.getElementById('negInput');
+  document.getElementById('btnNegAdd').addEventListener('click', () => {
+    addNeg($negInput.value);
+    $negInput.value = '';
+  });
+  $negInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      addNeg($negInput.value);
+      $negInput.value = '';
+    }
+  });
+  document.getElementById('btnNegClear').addEventListener('click', () => {
+    state.negative = [];
+    renderNegChips();
+    updateOutput();
+  });
+
+  // modal: カスタムカード追加
+  const $modalOverlay  = document.getElementById('modalOverlay');
+  const $modalCatSelect= document.getElementById('modalCatSelect');
+
+  function openModal() {
+    // populate category select
+    $modalCatSelect.innerHTML = '<option value="">-- 選択 --</option>';
+    CATEGORIES.filter(c => c.key !== 'all').forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c.key;
+      opt.textContent = c.label;
+      $modalCatSelect.appendChild(opt);
+    });
+    // pre-select current category
+    if (state.cat !== 'all') $modalCatSelect.value = state.cat;
+    // スロット選択を現デッキ構成に合わせて再構築（拡張スロット対応）
+    populateSlotSelect(document.getElementById('modalSlot'));
+    $modalOverlay.classList.add('is-open');
+    document.getElementById('modalName').focus();
+  }
+
+  function closeModal() {
+    $modalOverlay.classList.remove('is-open');
+    ['modalCatCustom','modalName','modalDesc','modalNeg','modalPrompt','modalTags'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    $modalCatSelect.value = '';
+  }
+
+  document.getElementById('btnOpenModal').addEventListener('click', openModal);
+  document.getElementById('btnCloseModal').addEventListener('click', closeModal);
+  document.getElementById('btnModalCancel').addEventListener('click', closeModal);
+  $modalOverlay.addEventListener('click', (e) => { if (e.target === $modalOverlay) closeModal(); });
+
+  document.getElementById('btnModalSave').addEventListener('click', () => {
+    const name   = document.getElementById('modalName').value.trim();
+    const prompt = document.getElementById('modalPrompt').value.trim();
+    if (!name || !prompt) { showToast('名前とプロンプトは必須です'); return; }
+
+    // resolve category
+    const catCustom = document.getElementById('modalCatCustom').value.trim();
+    const catSelect = $modalCatSelect.value;
+    const modalSlotVal = parseInt(document.getElementById('modalSlot').value) || 7;
+    let catKey, catLabel;
+
+    if (catCustom) {
+      catKey   = 'custom_' + catCustom.replace(/\s+/g, '_').toLowerCase();
+      catLabel = catCustom;
+      if (!CATEGORIES.find(c => c.key === catKey)) {
+        CATEGORIES.push({ key: catKey, label: catLabel, custom: true, slot: modalSlotVal });
+        buildCatList();
+      }
+    } else if (catSelect) {
+      const found = CATEGORIES.find(c => c.key === catSelect);
+      catKey   = found.key;
+      catLabel = found.label;
+    } else {
+      catKey   = 'custom';
+      catLabel = 'カスタム';
+      if (!CATEGORIES.find(c => c.key === 'custom')) {
+        CATEGORIES.push({ key: 'custom', label: 'カスタム', custom: true, slot: modalSlotVal });
+        buildCatList();
+      }
+    }
+
+    const desc = document.getElementById('modalDesc').value.trim();
+    const negVal = document.getElementById('modalNeg').value.trim();
+    const tagsRaw = document.getElementById('modalTags').value.trim();
+    const tags = tagsRaw ? tagsRaw.split(/[,，、]/).map(t => t.trim()).filter(Boolean) : [];
+
+    const newEntry = {
+      id: 'usr_' + Date.now(),
+      cat: catKey,
+      catLabel,
+      name,
+      desc: desc || '—',
+      prompt,
+      neg: negVal || undefined,
+      tags,
+      custom: true,
+    };
+    PROMPT_DATA.push(newEntry);
+    closeModal();
+    // switch to that category
+    state.cat = catKey;
+    document.querySelectorAll('.pa-cat-btn').forEach(b => b.classList.remove('is-active'));
+    document.querySelector(`.pa-cat-btn[data-cat="${catKey}"]`)?.classList.add('is-active');
+    updateMainHead();
+    renderCards();
+    showToast(`「${name}」を追加しました`);
+  });
+
+  // modal Enter key shortcut
+  ['modalName','modalDesc','modalPrompt','modalTags'].forEach(id => {
+    document.getElementById(id).addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('btnModalSave').click();
+    });
+  });
+
+  // custom prompt add (builder)
+  const $customName   = document.getElementById('customName');
+  const $customPrompt = document.getElementById('customPrompt');
+  const $customSlot   = document.getElementById('customSlot');
+  document.getElementById('btnCustomAdd').addEventListener('click', () => {
+    const prompt = $customPrompt.value.trim();
+    if (!prompt) { showToast('プロンプトを入力してください'); return; }
+    addCustomToBuilder($customName.value.trim(), prompt, $customSlot.value);
+    $customName.value = '';
+    $customPrompt.value = '';
+  });
+  $customPrompt.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('btnCustomAdd').click();
+  });
+
+  // reset params
+  document.getElementById('btnReset').addEventListener('click', () => {
+    if (state.tool === 'midjourney') {
+      state.params = { ar:'9:16', stylize:'250', chaos:'8', version:'v:6.1' };
+      $paramAR.value = '9:16';
+      $paramStylize.value = '250';
+      $paramChaos.value = '8';
+      $paramVersion.value = 'v:6.1';
+    } else if (state.tool === 'gpt') {
+      document.getElementById('paramGptSize').value = '1024x1536';
+      document.getElementById('paramGptQuality').value = 'auto';
+    } else if (state.tool === 'nanobana') {
+      document.getElementById('paramNbAR').value = '9:16';
+    }
+    updateOutput();
+  });
+
+  // tabs
+  document.getElementById('mainTabs').addEventListener('click', (e) => {
+    const btn = e.target.closest('.pa-tab');
+    if (!btn) return;
+    const panel = btn.dataset.panel;
+    document.querySelectorAll('.pa-tab').forEach(t => t.classList.remove('is-active'));
+    btn.classList.add('is-active');
+    document.querySelectorAll('.pa-panel').forEach(p => p.classList.remove('is-active'));
+    document.getElementById('panel-' + panel).classList.add('is-active');
+  });
+
+  // reverse lookup
+  document.getElementById('btnReverse').addEventListener('click', reverseSearch);
+  document.getElementById('reverseInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') reverseSearch();
+  });
+
+  // ── Export custom cards ──
+  document.getElementById('btnExport').addEventListener('click', () => {
+    const customs = PROMPT_DATA.filter(d => d.custom);
+    if (customs.length === 0) { showToast('保存するカスタムカードがありません'); return; }
+    const json = JSON.stringify(customs, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href     = url;
+    a.download = 'prompt-atlas-custom-' + new Date().toISOString().slice(0,10) + '.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast(`${customs.length}件のカードを書き出しました`);
+  });
+
+  // ── Import custom cards ──
+  document.getElementById('btnImport').addEventListener('click', () => {
+    document.getElementById('importFileInput').click();
+  });
+
+  document.getElementById('importFileInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        if (!Array.isArray(data)) throw new Error('invalid');
+        let added = 0;
+        data.forEach(card => {
+          if (!card.name || !card.prompt) return;
+          // skip duplicates by id
+          if (PROMPT_DATA.find(d => d.id === card.id)) return;
+          card.custom = true;
+          // ensure category exists in CATEGORIES
+          if (card.cat && !CATEGORIES.find(c => c.key === card.cat)) {
+            CATEGORIES.push({ key: card.cat, label: card.catLabel || card.cat, custom: true, slot: card.slot || 7 });
+          }
+          PROMPT_DATA.push(card);
+          added++;
+        });
+        buildCatList();
+        renderCards();
+        showToast(`${added}件のカードを読み込みました`);
+      } catch {
+        showToast('読み込みに失敗しました（JSONが不正です）');
+      }
+      // reset input so same file can be re-imported
+      e.target.value = '';
+    };
+    reader.readAsText(file);
+  });
+}
+
+// =========================================================
+//  BUILD CATEGORY LIST
+// =========================================================
+function buildCatList() {
+  $catList.innerHTML = '';
+
+  // "すべて"
+  const allBtn = document.createElement('button');
+  allBtn.className = 'pa-cat-btn' + (state.cat === 'all' ? ' is-active' : '');
+  allBtn.dataset.cat = 'all';
+  const allCount = PROMPT_DATA.length + NEG_DATA.length;
+  allBtn.innerHTML = `<span>すべて</span><span class="pa-cat-count">${allCount}</span>`;
+  allBtn.addEventListener('click', () => handleCatClick('all', allBtn));
+  $catList.appendChild(allBtn);
+
+  // ── ポジティブ：スロット別グループ ──
+  const slotGroups = {};
+  CATEGORIES.filter(c => c.key !== 'all' && !c.isNeg).forEach(cat => {
+    const slot = cat.custom ? (cat.slot || 8) : (getSlot(cat.key) || 8);
+    if (!slotGroups[slot]) slotGroups[slot] = [];
+    slotGroups[slot].push(cat);
+  });
+
+  Object.keys(slotGroups).map(Number).sort((a,b) => a-b).forEach(slot => {
+    const info = getSlotInfo(slot);
+    const groupEl = document.createElement('div');
+    groupEl.className = 'pa-slot-group';
+    if (info) {
+      const header = document.createElement('div');
+      header.className = 'pa-slot-header';
+      header.innerHTML = `<span class="pa-slot-num" style="background:${info.color}">${info.num}</span><span class="pa-slot-name">${info.label}</span>`;
+      groupEl.appendChild(header);
+    }
+    slotGroups[slot].forEach(cat => {
+      const count = PROMPT_DATA.filter(d => d.cat === cat.key).length;
+      const btn = makeBtn(cat, count);
+      groupEl.appendChild(btn);
+    });
+    $catList.appendChild(groupEl);
+  });
+
+  // ── ネガティブセクション区切り ──
+  const negSep = document.createElement('div');
+  negSep.style.cssText = 'margin:var(--sp-3) var(--sp-2) var(--sp-2); border-top:1px solid var(--border); padding-top:var(--sp-3);';
+  negSep.innerHTML = `<div style="font-family:var(--font-mono);font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--red);display:flex;align-items:center;gap:6px;"><span style="width:15px;height:15px;border-radius:50%;background:var(--red);display:inline-flex;align-items:center;justify-content:center;font-size:8px;color:#fff;font-weight:700;">✕</span>NEGATIVE</div>`;
+  $catList.appendChild(negSep);
+
+  const negGroupEl = document.createElement('div');
+  negGroupEl.className = 'pa-slot-group';
+  CATEGORIES.filter(c => c.isNeg).forEach(cat => {
+    const count = NEG_DATA.filter(d => d.cat === cat.key).length;
+    const btn = makeBtn(cat, count, true);
+    negGroupEl.appendChild(btn);
+  });
+  $catList.appendChild(negGroupEl);
+
+  // カスタムプロンプトのスロット選択も現デッキ構成に同期
+  populateSlotSelect(document.getElementById('customSlot'));
+
+  function makeBtn(cat, count, isNeg = false) {
+    const btn = document.createElement('button');
+    btn.className = 'pa-cat-btn' + (cat.key === state.cat ? ' is-active' : '');
+    if (isNeg && cat.key !== state.cat) btn.style.color = 'var(--red)';
+    btn.dataset.cat = cat.key;
+    btn.innerHTML = `<span>${esc(cat.label)}${cat.custom ? ' ✎' : ''}</span><span class="pa-cat-count">${count}</span>`;
+    btn.addEventListener('click', () => {
+      if (isNeg && cat.key !== state.cat) btn.style.color = '';
+      handleCatClick(cat.key, btn);
+    });
+    return btn;
+  }
+}
+
+function handleCatClick(key, btn) {
+  state.cat = key;
+  document.querySelectorAll('.pa-cat-btn').forEach(b => b.classList.remove('is-active'));
+  btn.classList.add('is-active');
+  updateMainHead();
+  renderCards();
+}
+
+function updateMainHead() {
+  const catInfo = CATEGORIES.find(c => c.key === state.cat);
+  if (state.cat === 'all') {
+    $mainCatLabel.textContent = 'プロンプト辞典';
+    $mainTitle.textContent = '辞典一覧';
+  } else if (catInfo) {
+    $mainCatLabel.textContent = catInfo.isNeg ? 'NEGATIVE PROMPT' : catInfo.key.toUpperCase();
+    $mainTitle.textContent = catInfo.label + (catInfo.custom ? ' ✎' : '');
+  }
+}
+
+// =========================================================
+//  RENDER CARDS
+// =========================================================
+function renderCards() {
+  const q = state.query.toLowerCase();
+  const curIsNeg = CATEGORIES.find(c => c.key === state.cat)?.isNeg;
+  const pool = state.cat === 'all'
+    ? [...PROMPT_DATA, ...NEG_DATA]
+    : curIsNeg ? NEG_DATA : PROMPT_DATA;
+
+  let filtered = state.cat === 'all' ? pool : pool.filter(d => d.cat === state.cat);
+
+  if (q) {
+    filtered = filtered.filter(d =>
+      d.name.toLowerCase().includes(q) ||
+      d.desc.toLowerCase().includes(q) ||
+      d.tags.some(t => t.toLowerCase().includes(q)) ||
+      d.prompt.toLowerCase().includes(q)
+    );
+  }
+
+  $mainCount.textContent = `${filtered.length} items`;
+
+  if (filtered.length === 0) {
+    $cardGrid.innerHTML = `
+      <div class="pa-no-result" style="grid-column:1/-1">
+        <div class="pa-no-result-icon">⌀</div>
+        <div class="pa-no-result-text">「${esc(state.query)}」に一致するプロンプトが見つかりません</div>
+      </div>`;
+    return;
+  }
+
+  $cardGrid.innerHTML = filtered.map(item => {
+    const isNeg = isNegCat(item.cat);
+    const slot = getSlot(item.cat, item.slot);
+    const si = getSlotInfo(slot);
+    const badge = si ? `<span class="pa-slot-badge" style="background:${si.color}">${si.num}</span>` : '';
+
+    if (isNeg) {
+      return `
+      <article class="pa-card" style="border-color:rgba(200,32,0,0.2);">
+        <div class="pa-card-cat" style="color:var(--red);">${badge}${esc(item.catLabel)}</div>
+        <div class="pa-card-name">${esc(item.name)}</div>
+        <div class="pa-card-desc">${esc(item.desc)}</div>
+        <div class="pa-card-prompt" style="color:var(--red);background:var(--red-dim);border-color:rgba(200,32,0,0.15);">${esc(item.prompt)}</div>
+        <div class="pa-card-tags">${item.tags.map(t => `<span class="pa-tag">${esc(t)}</span>`).join('')}</div>
+        <div class="pa-card-actions">
+          <button class="pa-btn" style="background:var(--red-dim);border-color:rgba(200,32,0,0.3);color:var(--red);font-weight:700;" data-neg-add="${esc(item.id)}">✕ Negative</button>
+          <button class="pa-btn" data-copy="${esc(item.prompt)}">コピー</button>
+        </div>
+      </article>`;
+    }
+    return `
+    <article class="pa-card">
+      <div class="pa-card-cat">${badge}${esc(item.catLabel)}${item.custom ? '<span class="pa-card-custom-badge">custom</span>' : ''}</div>
+      <div class="pa-card-name">${esc(item.name)}</div>
+      <div class="pa-card-desc">${esc(item.desc)}</div>
+      <div class="pa-card-prompt">${esc(item.prompt)}</div>
+      ${item.neg ? `<div class="pa-card-neg">${esc(item.neg)}</div>` : ''}
+      <div class="pa-card-tags">${item.tags.map(t => `<span class="pa-tag">${esc(t)}</span>`).join('')}</div>
+      <div class="pa-card-actions">
+        <button class="pa-btn pa-btn-primary" data-add="${esc(item.id)}">＋ Builder</button>
+        <button class="pa-btn" data-copy="${esc(item.prompt)}">コピー</button>
+      </div>
+    </article>`;
+  }).join('');
+
+  $cardGrid.querySelectorAll('[data-add]').forEach(btn => {
+    btn.addEventListener('click', () => addToBuilder(btn.dataset.add));
+  });
+  $cardGrid.querySelectorAll('[data-neg-add]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item = NEG_DATA.find(d => d.id === btn.dataset.negAdd);
+      if (item) { addNeg(item.prompt, true, item.id); showToast('Negative に追加しました'); }
+    });
+  });
+  $cardGrid.querySelectorAll('[data-copy]').forEach(btn => {
+    btn.addEventListener('click', () => copyText(btn.dataset.copy));
+  });
+}
+
+// =========================================================
+//  NEGATIVE PROMPT
+// =========================================================
+function renderNegChips() {
+  const $chips = document.getElementById('negChips');
+  if (!$chips) return;
+  $chips.innerHTML = '';
+  state.negative.forEach(entry => {
+    const chip = document.createElement('span');
+    chip.className = 'pa-neg-chip';
+    chip.innerHTML = `${esc(entry.text)}<button class="pa-neg-chip-remove" data-neg-id="${esc(entry.id)}">✕</button>`;
+    chip.querySelector('[data-neg-id]').addEventListener('click', () => removeNeg(entry.id));
+    $chips.appendChild(chip);
+  });
+}
+
+function addNeg(text, fromCard = false, cardId = null) {
+  const t = text.trim();
+  if (!t) return;
+  // dedupe
+  if (state.negative.some(e => e.text === t)) return;
+  state.negative.push({ id: (cardId || 'neg_') + Date.now(), text: t, fromCard, cardId });
+  renderNegChips();
+  updateOutput();
+}
+
+function removeNeg(id) {
+  state.negative = state.negative.filter(e => e.id !== id);
+  renderNegChips();
+  updateOutput();
+}
+
+// =========================================================
+//  BUILDER
+// =========================================================
+function addToBuilder(id) {
+  if (state.builder.some(entry => typeof entry === 'string' ? entry === id : entry.id === id)) {
+    showToast('既に追加済みです');
+    return;
+  }
+  state.builder.push(id);
+  // auto-add neg from card if present
+  const item = PROMPT_DATA.find(d => d.id === id);
+  if (item?.neg) addNeg(item.neg, true, id);
+  renderBuilder();
+  updateOutput();
+  showToast('Builder に追加しました');
+}
+
+function addCustomToBuilder(name, prompt, slot) {
+  const id = 'custom_' + Date.now();
+  const entry = { id, name: name || 'カスタム', prompt, custom: true, cat: 'custom', slot: parseInt(slot) || 7 };
+  state.builder.push(entry);
+  renderBuilder();
+  updateOutput();
+  showToast('カスタムプロンプトを追加しました');
+}
+
+function removeFromBuilder(id) {
+  state.builder = state.builder.filter(entry =>
+    typeof entry === 'string' ? entry !== id : entry.id !== id
+  );
+  // remove associated card neg
+  state.negative = state.negative.filter(e => e.cardId !== id);
+  renderNegChips();
+  renderBuilder();
+  updateOutput();
+}
+
+function renderBuilder() {
+  $builderBadge.textContent = state.builder.length || '';
+
+  // clear all items and slot heads
+  $builderItems.querySelectorAll('.pa-builder-item, .pa-builder-slot-head').forEach(el => el.remove());
+
+  if (state.builder.length === 0) {
+    $builderEmpty.style.display = 'block';
+    return;
+  }
+  $builderEmpty.style.display = 'none';
+
+  // resolve all entries and group by slot
+  const slotGroups = {};
+  state.builder.forEach(entry => {
+    let item;
+    if (typeof entry === 'string') {
+      item = PROMPT_DATA.find(d => d.id === entry);
+      if (!item) return;
+    } else {
+      item = entry;
+    }
+    const slot = getSlot(item.cat, item.slot) || 8;
+    if (!slotGroups[slot]) slotGroups[slot] = [];
+    slotGroups[slot].push(item);
+  });
+
+  const slots = Object.keys(slotGroups).map(Number).sort((a, b) => a - b);
+
+  slots.forEach(slot => {
+    const info = getSlotInfo(slot);
+    // slot header
+    const headEl = document.createElement('div');
+    headEl.className = 'pa-builder-slot-head';
+    if (info) {
+      headEl.innerHTML = `
+        <span class="pa-builder-slot-num" style="background:${info.color}">${info.num}</span>
+        <span class="pa-builder-slot-label">${info.label}</span>
+      `;
+    } else {
+      headEl.innerHTML = `<span class="pa-builder-slot-label">CUSTOM</span>`;
+    }
+    $builderItems.appendChild(headEl);
+
+    slotGroups[slot].forEach(item => {
+      const el = document.createElement('div');
+      el.className = 'pa-builder-item';
+      el.dataset.id = item.id;
+      const badgeColor = info ? info.color : '#666';
+      el.innerHTML = `
+        <div class="pa-builder-item-body">
+          <div class="pa-builder-item-name">
+            <span class="pa-slot-badge" style="background:${badgeColor}">${info ? info.num : '?'}</span>${esc(item.name)}
+          </div>
+          <div class="pa-builder-item-prompt">${esc(item.prompt)}</div>
+        </div>
+        <button class="pa-builder-item-remove" data-remove="${esc(item.id)}">✕</button>
+      `;
+      el.querySelector('[data-remove]').addEventListener('click', () => removeFromBuilder(item.id));
+      $builderItems.appendChild(el);
+    });
+  });
+}
+
+function updateOutput() {
+  // collect items sorted by slot（v2.0: スロット可変対応）
+  const slotBuckets = {};
+  state.builder.forEach(entry => {
+    let item;
+    if (typeof entry === 'string') {
+      item = PROMPT_DATA.find(d => d.id === entry);
+    } else {
+      item = entry;
+    }
+    if (!item) return;
+    const slot = getSlot(item.cat, item.slot) || 8;
+    if (slot === 9) return; // negative はここに来ない想定だが念のため
+    if (!slotBuckets[slot]) slotBuckets[slot] = [];
+    slotBuckets[slot].push(item.prompt);
+  });
+
+  const ordered = [];
+  Object.keys(slotBuckets).map(Number).sort((a, b) => a - b).forEach(s => {
+    ordered.push(...slotBuckets[s]);
+  });
+
+  let output = '';
+  const negTexts = state.negative.map(e => e.text).join(', ');
+
+  if (state.tool === 'midjourney') {
+    const p = state.params;
+    const base = ordered.length > 0 ? ordered.join(', ') : 'A beautiful character in a cinematic scene.';
+    const flags = [];
+    if (p.ar)      flags.push(`--ar ${p.ar}`);
+    if (p.stylize) flags.push(`--stylize ${p.stylize}`);
+    if (p.chaos)   flags.push(`--chaos ${p.chaos}`);
+    if (p.version) {
+      const [type, ver] = p.version.split(':');
+      if (type === 'niji') flags.push(`--niji ${ver}`);
+      else                 flags.push(`--v ${ver}`);
+    }
+    if (negTexts)  flags.push(`--no ${negTexts}`);
+    output = base + (flags.length ? ' ' + flags.join(' ') : '');
+
+  } else if (state.tool === 'gpt') {
+    const size    = document.getElementById('paramGptSize')?.value || 'auto';
+    const quality = document.getElementById('paramGptQuality')?.value || 'auto';
+    const base = ordered.length > 0 ? ordered.join(', ') : 'A beautiful character in a cinematic scene.';
+    output = '以下に従って画像を生成\n\n' + base;
+    if (negTexts) output += `\n\nAvoid: ${negTexts}`;
+    const hints = [];
+    if (size !== 'auto')    hints.push(`size: ${size}`);
+    if (quality !== 'auto') hints.push(`quality: ${quality}`);
+    if (hints.length) output += `\n\n/* API params — ${hints.join(', ')} */`;
+
+  } else if (state.tool === 'nanobana') {
+    const ar = document.getElementById('paramNbAR')?.value || '';
+    const base = ordered.length > 0 ? ordered.join(', ') : 'A beautiful character in a cinematic scene.';
+    let body = ar ? `${base}, in a ${ar} aspect ratio` : base;
+    if (negTexts) body += `\n\nAvoid: ${negTexts}`;
+    output = '以下に従って画像を生成\n\n' + body;
+  }
+
+  $outputText.value = output;
+}
+
+// =========================================================
+//  REVERSE SEARCH
+// =========================================================
+function reverseSearch() {
+  const q = document.getElementById('reverseInput').value.trim().toLowerCase();
+  const $result = document.getElementById('reverseResult');
+
+  if (!q) {
+    $result.innerHTML = '';
+    return;
+  }
+
+  const hits = PROMPT_DATA.filter(d =>
+    d.prompt.toLowerCase().includes(q)
+  );
+
+  if (hits.length === 0) {
+    $result.innerHTML = `<div style="color:var(--muted);font-family:var(--font-mono);font-size:12px;padding:var(--sp-4) 0;">「${esc(q)}」に一致するプロンプトが見つかりません</div>`;
+    return;
+  }
+
+  $result.innerHTML = `
+    <div style="font-family:var(--font-mono);font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);margin-bottom:var(--sp-3);">${hits.length} results</div>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      ${hits.map(item => `
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:12px 14px;display:flex;align-items:center;gap:12px;">
+          <div style="flex:1;">
+            <div style="font-family:var(--font-mono);font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;">${esc(item.catLabel)}</div>
+            <div style="font-family:var(--font-inter);font-size:14px;font-weight:600;color:var(--text);margin-bottom:2px;">${esc(item.name)}</div>
+            <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-sub);">${esc(item.prompt)}</div>
+          </div>
+          <button class="pa-btn pa-btn-primary" data-add="${esc(item.id)}" style="flex-shrink:0;">＋ Builder</button>
+        </div>
+      `).join('')}
+    </div>
+  `;
+
+  $result.querySelectorAll('[data-add]').forEach(btn => {
+    btn.addEventListener('click', () => addToBuilder(btn.dataset.add));
+  });
+}
+
+// =========================================================
+//  COPY
+// =========================================================
+function copyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text)
+      .then(() => showToast('コピーしました'))
+      .catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand('copy');
+    showToast('コピーしました');
+  } catch {
+    showToast('コピーに失敗しました');
+  }
+  document.body.removeChild(ta);
+}
+
+// =========================================================
+//  TOAST
+// =========================================================
+let toastTimer;
+function showToast(msg) {
+  $toast.textContent = msg;
+  $toast.classList.add('is-show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $toast.classList.remove('is-show'), 2000);
+}
+
+// =========================================================
+//  BOOT
+// =========================================================
+// =========================================================
+//  MOBILE — 底部タブナビ
+// =========================================================
+function initMobile() {
+  const nav = document.getElementById('bottomNav');
+  if (!nav) return;
+
+  const $side    = document.querySelector('.pa-side');
+  const $main    = document.querySelector('.pa-main');
+  const $builder = document.querySelector('.pa-builder');
+  const $badge   = document.getElementById('bottomNavBadge');
+
+  // カードを追加したらBuilderタブへ自動誘導 & バッジ更新
+  function updateBadge() {
+    if (!$badge) return;
+    const n = state.builder.length;
+    $badge.textContent = n || '';
+    $badge.classList.toggle('has-items', n > 0);
+  }
+
+  // モバイル時のみカラム切り替え
+  function switchCol(col) {
+    [$side, $main, $builder].forEach(el => el?.classList.remove('mob-active'));
+    if (col === 'side')    $side?.classList.add('mob-active');
+    if (col === 'main')    $main?.classList.add('mob-active');
+    if (col === 'builder') $builder?.classList.add('mob-active');
+
+    document.querySelectorAll('.pa-bottom-tab').forEach(b => {
+      b.classList.toggle('is-active', b.dataset.col === col);
+    });
+  }
+
+  // 初期表示: カテゴリ
+  function applyMobileInit() {
+    if (window.innerWidth <= 640) {
+      switchCol('main');
+    } else {
+      // デスクトップ: mob-active を全部外す
+      [$side, $main, $builder].forEach(el => el?.classList.remove('mob-active'));
+    }
+    updateBadge();
+  }
+
+  // タブクリック
+  nav.addEventListener('click', e => {
+    const btn = e.target.closest('.pa-bottom-tab');
+    if (!btn) return;
+    switchCol(btn.dataset.col);
+  });
+
+  // カードをBuilderに追加したらバッジ更新 & Builderタブへ
+  const _origAdd = addToBuilder;
+  addToBuilder = function(id) {
+    _origAdd(id);
+    updateBadge();
+    if (window.innerWidth <= 640) switchCol('builder');
+  };
+
+  const _origAddCustom = addCustomToBuilder;
+  addCustomToBuilder = function(name, prompt, slot) {
+    _origAddCustom(name, prompt, slot);
+    updateBadge();
+  };
+
+  const _origRemove = removeFromBuilder;
+  removeFromBuilder = function(id) {
+    _origRemove(id);
+    updateBadge();
+  };
+
+  // リサイズ対応
+  window.addEventListener('resize', applyMobileInit);
+  applyMobileInit();
+}
+
+initMobile();
+
+// =========================================================
+//  WIZARD MODE
+// =========================================================
+// v2.0: WIZARD_STEPS は CATEGORIES / スロット定義から動的構築（RQ-03）
+const WIZARD_STEPS = [];
+
+function rebuildWizardSteps() {
+  const bySlot = {};
+  CATEGORIES.filter(c => c.key !== 'all' && !c.isNeg).forEach(c => {
+    const slot = getSlot(c.key, c.slot);
+    if (slot === 9) return;
+    if (!bySlot[slot]) bySlot[slot] = [];
+    bySlot[slot].push(c.key);
+  });
+
+  WIZARD_STEPS.length = 0;
+  Object.keys(bySlot).map(Number).sort((a, b) => a - b).forEach(slot => {
+    // カードが1枚も無いスロットはステップにしない（空デッキ時のノイズ防止）
+    const hasCards = bySlot[slot].some(catKey =>
+      PROMPT_DATA.some(d => d.cat === catKey)
+    );
+    if (!hasCards) return;
+    const si = getSlotInfo(slot);
+    WIZARD_STEPS.push({ slot, cats: bySlot[slot], label: si.label, sub: si.sub, color: si.color, num: si.num });
+  });
+  WIZARD_STEPS.push({ slot: 0, cats: [], label: 'Review', sub: 'プロンプトを確認・コピー', color: '#000000', num: '✓', isReview: true });
+
+  if (state.wzStep >= WIZARD_STEPS.length) state.wzStep = 0;
+}
+
+state.wzMode   = false;
+state.wzStep   = 0;
+state.wzSubCat = 'all';
+state.wzSearch = '';
+
+// ── Toggle ──
+function toggleWizard() {
+  state.wzMode = !state.wzMode;
+  const $layout = document.getElementById('paLayout');
+  const $wizard = document.getElementById('paWizard');
+  const $btn    = document.getElementById('btnWizard');
+  if (state.wzMode) {
+    $layout.style.display = 'none';
+    $wizard.classList.add('is-active');
+    $btn.classList.add('is-active');
+    state.wzStep   = 0;
+    state.wzSubCat = 'all';
+    state.wzSearch = '';
+    rebuildWizardSteps();
+    renderWizard();
+  } else {
+    $layout.style.display = '';
+    $wizard.classList.remove('is-active');
+    $btn.classList.remove('is-active');
+    renderCards(); // refresh classic view
+  }
+}
+
+// ── Full render ──
+function renderWizard() {
+  renderWzRail();
+  renderWzHead();
+  renderWzPills();
+  renderWzCards();
+  renderWzChips();
+  updateWzNavBtns();
+}
+
+// ── Rail ──
+function renderWzRail() {
+  const $rail = document.getElementById('wzRail');
+  let html = '';
+  WIZARD_STEPS.forEach((step, i) => {
+    const hasItems = step.isReview ? false : state.builder.some(e => {
+      const item = typeof e === 'string' ? findItem(e) : e;
+      return item && getSlot(item.cat, item.slot) === step.slot;
+    });
+    const isActive = i === state.wzStep;
+    const outlineStyle = isActive ? `outline:2px solid ${step.color};outline-offset:2px;` : '';
+    if (step.isReview) {
+      html += `<div class="wz-rail-divider"></div>`;
+    }
+    html += `<button class="wz-step-btn ${isActive?'is-active':''} ${hasItems?'has-items':''}"
+      style="background:${step.color};${outlineStyle}"
+      data-wz-step="${i}" title="${step.label} — ${step.sub}">
+      ${step.num}
+    </button>`;
+  });
+  $rail.innerHTML = html;
+  $rail.querySelectorAll('[data-wz-step]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.wzStep   = parseInt(btn.dataset.wzStep);
+      state.wzSubCat = 'all';
+      state.wzSearch = '';
+      renderWizard();
+    });
+  });
+}
+
+// ── Head ──
+function renderWzHead() {
+  const step = WIZARD_STEPS[state.wzStep];
+  document.getElementById('wzEyebrow').textContent = step.isReview ? 'FINAL STEP' : `STEP ${state.wzStep + 1} / ${Math.max(WIZARD_STEPS.length - 1, 1)}`;
+  document.getElementById('wzTitle').textContent   = step.label;
+  document.getElementById('wzSub').textContent     = step.sub;
+  const $search = document.getElementById('wzSearch');
+  $search.style.display = step.isReview ? 'none' : '';
+  $search.value = state.wzSearch;
+  const count = step.isReview
+    ? `合計 ${state.builder.length} 選択`
+    : (() => {
+        const n = state.builder.filter(e => {
+          const item = typeof e === 'string' ? findItem(e) : e;
+          return item && getSlot(item.cat, item.slot) === step.slot;
+        }).length;
+        return `${n} 選択`;
+      })();
+  document.getElementById('wzCount').textContent = count;
+}
+
+// ── Pills ──
+function renderWzPills() {
+  const step = WIZARD_STEPS[state.wzStep];
+  const $pills = document.getElementById('wzPills');
+  if (step.isReview || step.cats.length <= 1) { $pills.style.display = 'none'; return; }
+  $pills.style.display = '';
+  let html = `<button class="wz-pill ${state.wzSubCat==='all'?'is-active':''}" data-wz-cat="all">すべて</button>`;
+  step.cats.forEach(catKey => {
+    const catInfo = CATEGORIES.find(c => c.key === catKey);
+    if (!catInfo) return;
+    const count = PROMPT_DATA.filter(d => d.cat === catKey).length;
+    if (!count) return;
+    html += `<button class="wz-pill ${state.wzSubCat===catKey?'is-active':''}" data-wz-cat="${esc(catKey)}">${esc(catInfo.label)}<span class="wz-pill-count">${count}</span></button>`;
+  });
+  $pills.innerHTML = html;
+  $pills.querySelectorAll('[data-wz-cat]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.wzSubCat = btn.dataset.wzCat;
+      renderWzPills();
+      renderWzCards();
+    });
+  });
+}
+
+// ── Cards ──
+function renderWzCards() {
+  const step = WIZARD_STEPS[state.wzStep];
+  const $cards  = document.getElementById('wzCardsArea');
+  const $review = document.getElementById('wzReview');
+  if (step.isReview) {
+    $cards.style.display = 'none';
+    $review.classList.add('is-active');
+    renderWzReview();
+    return;
+  }
+  $cards.style.display = '';
+  $review.classList.remove('is-active');
+
+  let filtered = PROMPT_DATA.filter(d => step.cats.includes(d.cat));
+  if (state.wzSubCat !== 'all') filtered = filtered.filter(d => d.cat === state.wzSubCat);
+  if (state.wzSearch) {
+    const q = state.wzSearch.toLowerCase();
+    filtered = filtered.filter(d =>
+      d.name.toLowerCase().includes(q) ||
+      d.desc.toLowerCase().includes(q) ||
+      d.prompt.toLowerCase().includes(q) ||
+      d.tags.some(t => t.toLowerCase().includes(q))
+    );
+  }
+
+  const builderIds = new Set(state.builder.map(e => typeof e === 'string' ? e : e.id));
+
+  if (!filtered.length) {
+    $cards.innerHTML = `<div style="text-align:center;padding:48px;color:var(--muted);font-family:var(--font-mono);font-size:12px;">⌀ 該当なし</div>`;
+    return;
+  }
+
+  const cardsHtml = filtered.map(item => {
+    const added = builderIds.has(item.id);
+    const slot  = getSlot(item.cat, item.slot);
+    const si    = getSlotInfo(slot);
+    const badge = si ? `<span class="pa-slot-badge" style="background:${si.color}">${si.num}</span>` : '';
+    const negHtml = item.neg ? `<div class="pa-card-neg">${esc(item.neg)}</div>` : '';
+    return `
+    <article class="pa-card${added?' is-added':''}">
+      <div class="pa-card-cat">${badge}${esc(item.catLabel)}</div>
+      <div class="pa-card-name">${esc(item.name)}</div>
+      <div class="pa-card-desc">${esc(item.desc)}</div>
+      <div class="pa-card-prompt">${esc(item.prompt)}</div>
+      ${negHtml}
+      <div class="pa-card-tags">${item.tags.map(t=>`<span class="pa-tag">${esc(t)}</span>`).join('')}</div>
+      <div class="pa-card-actions">
+        <button class="pa-btn ${added?'pa-btn-success':'pa-btn-primary'}" data-wz-toggle="${esc(item.id)}">
+          ${added ? '✓ 追加済み' : '＋ Builder'}
+        </button>
+        <button class="pa-btn" data-copy="${esc(item.prompt)}">コピー</button>
+      </div>
+    </article>`;
+  }).join('');
+
+  $cards.innerHTML = `<div class="wz-grid">${cardsHtml}</div>`;
+
+  $cards.querySelectorAll('[data-wz-toggle]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.wzToggle;
+      if (builderIds.has(id)) {
+        removeFromBuilder(id);
+      } else {
+        addToBuilder(id);
+      }
+      renderWzRail();
+      renderWzHead();
+      renderWzCards();
+      renderWzChips();
+    });
+  });
+  $cards.querySelectorAll('[data-copy]').forEach(btn => {
+    btn.addEventListener('click', () => copyText(btn.dataset.copy));
+  });
+}
+
+// ── Chips (bottom bar) ──
+function renderWzChips() {
+  const step = WIZARD_STEPS[state.wzStep];
+  const $chipsWrap = document.querySelector('.wz-chips-wrap');
+  if (step.isReview) { $chipsWrap.style.display = 'none'; return; }
+  $chipsWrap.style.display = '';
+
+  const items = state.builder
+    .map(e => typeof e === 'string' ? findItem(e) : e)
+    .filter(item => item && getSlot(item.cat, item.slot) === step.slot);
+
+  const $chips = document.getElementById('wzChips');
+  if (!items.length) {
+    $chips.innerHTML = `<span style="font-family:var(--font-mono);font-size:9px;color:var(--muted);opacity:0.6;padding-left:4px;">未選択（スキップ可）</span>`;
+    return;
+  }
+  $chips.innerHTML = items.map(item => `
+    <span class="wz-chip">
+      ${esc(item.name)}
+      <button class="wz-chip-rm" data-wz-rm="${esc(item.id)}">✕</button>
+    </span>`).join('');
+  $chips.querySelectorAll('[data-wz-rm]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      removeFromBuilder(btn.dataset.wzRm);
+      renderWzRail();
+      renderWzHead();
+      renderWzCards();
+      renderWzChips();
+    });
+  });
+}
+
+// ── Nav buttons ──
+function updateWzNavBtns() {
+  const $prev = document.getElementById('wzPrev');
+  const $skip = document.getElementById('wzSkip');
+  const $next = document.getElementById('wzNext');
+  const step  = WIZARD_STEPS[state.wzStep];
+  $prev.disabled = state.wzStep === 0;
+  $prev.style.opacity = state.wzStep === 0 ? '0.3' : '1';
+  if (step.isReview) {
+    $skip.style.display = 'none';
+    $next.textContent   = '✕ 閉じる';
+    $next.onclick       = () => toggleWizard();
+  } else {
+    $skip.style.display = '';
+    $next.textContent   = state.wzStep === WIZARD_STEPS.length - 2 ? 'Review →' : '次へ →';
+    $next.onclick = () => {
+      state.wzStep++;
+      state.wzSubCat = 'all';
+      state.wzSearch = '';
+      renderWizard();
+    };
+    $skip.onclick = () => {
+      state.wzStep++;
+      state.wzSubCat = 'all';
+      state.wzSearch = '';
+      renderWizard();
+    };
+  }
+  $prev.onclick = () => {
+    if (state.wzStep > 0) {
+      state.wzStep--;
+      state.wzSubCat = 'all';
+      state.wzSearch = '';
+      renderWizard();
+    }
+  };
+}
+
+// ── Review ──
+function renderWzReview() {
+  const $review = document.getElementById('wzReview');
+  updateOutput();
+  const prompt = $outputText.value;
+
+  // Slot summary（v2.0: 動的ステップから生成）
+  const summaryHtml = WIZARD_STEPS
+    .filter(st => !st.isReview)
+    .map(st => {
+      const slotNum = st.slot;
+      const info = getSlotInfo(slotNum);
+      const items = state.builder
+        .map(e => typeof e === 'string' ? findItem(e) : e)
+        .filter(item => item && getSlot(item.cat, item.slot) === slotNum);
+      const text = items.length
+        ? items.map(i => esc(i.name)).join(' · ')
+        : `<span class="wz-slot-empty">未選択</span>`;
+      return `<div class="wz-slot-row">
+        <span class="wz-slot-badge" style="background:${info.color}">${info.num}</span>
+        <div class="wz-slot-items">${text}</div>
+      </div>`;
+    }).join('');
+
+  // neg chips
+  const negHtml = state.negative.length
+    ? state.negative.map(n => `<span class="pa-neg-chip">${esc(n.text)}<button class="pa-neg-chip-remove" data-wz-neg-rm="${esc(n.id)}">✕</button></span>`).join('')
+    : `<span style="font-family:var(--font-mono);font-size:10px;color:var(--muted);">なし</span>`;
+
+  // Tool tab labels
+  const TOOL_LABELS = { midjourney:'MIDJOURNEY', gpt:'GPT IMAGE 2', nanobana:'NANO BANANA' };
+
+  // Version options
+  const versionOpts = ['v:8.1','v:8','v:7','v:6.1','niji:7','niji:6']
+    .map(v => `<option value="${v}" ${state.params.version===v?'selected':''}>${v.replace('v:','v').replace('niji:','niji ')}</option>`).join('');
+
+  // GPT size/quality
+  const gptSizeVal    = document.getElementById('paramGptSize')?.value || '1024x1536';
+  const gptQualityVal = document.getElementById('paramGptQuality')?.value || 'auto';
+  const nbArVal       = document.getElementById('paramNbAR')?.value || '9:16';
+
+  $review.innerHTML = `
+  <div class="wz-review-grid">
+
+    <!-- Prompt output -->
+    <div class="wz-review-card full">
+      <div class="wz-review-card-title">GENERATED PROMPT</div>
+      <textarea class="pa-output-text" id="wzOutputText" rows="5">${esc(prompt)}</textarea>
+      <div style="display:flex;gap:6px;">
+        <button class="pa-btn pa-btn-primary" id="wzCopyBtn">COPY PROMPT</button>
+        <button class="pa-btn" id="wzResetBtn">RESET PARAMS</button>
+        <button class="pa-btn" id="wzBackBtn" style="margin-left:auto;">← 辞典に戻る</button>
+      </div>
+    </div>
+
+    <!-- Selection summary -->
+    <div class="wz-review-card">
+      <div class="wz-review-card-title">SELECTION SUMMARY</div>
+      <div class="wz-slot-summary">${summaryHtml}</div>
+    </div>
+
+    <!-- Tool & Params -->
+    <div class="wz-review-card">
+      <div class="wz-review-card-title">TOOL & PARAMS</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;background:var(--surface-v);border:1px solid var(--border);border-radius:var(--radius);padding:3px;">
+        ${['midjourney','gpt','nanobana'].map(t => `
+          <button class="pa-tool-tab ${state.tool===t?'is-active':''}" data-wz-tool="${t}"
+            style="font-size:8px;padding:5px 2px;line-height:1.2;">
+            ${TOOL_LABELS[t]}
+          </button>`).join('')}
+      </div>
+
+      <div id="wzParamsMJ" style="display:${state.tool==='midjourney'?'block':'none'}">
+        <div class="pa-params-grid">
+          <div class="pa-param-group"><label class="pa-param-label">AR</label><input class="pa-param-input" id="wzAR" value="${state.params.ar}"></div>
+          <div class="pa-param-group"><label class="pa-param-label">STYLIZE</label><input class="pa-param-input" id="wzStylize" value="${state.params.stylize}"></div>
+          <div class="pa-param-group"><label class="pa-param-label">CHAOS</label><input class="pa-param-input" id="wzChaos" value="${state.params.chaos}"></div>
+          <div class="pa-param-group"><label class="pa-param-label">MODEL</label>
+            <select class="pa-param-input" id="wzVersion">${versionOpts}</select>
+          </div>
+        </div>
+      </div>
+
+      <div id="wzParamsGPT" style="display:${state.tool==='gpt'?'block':'none'}">
+        <div class="pa-params-grid">
+          <div class="pa-param-group"><label class="pa-param-label">SIZE</label>
+            <select class="pa-param-input" id="wzGptSize">
+              ${['1024x1024','1536x1024','1024x1536','auto'].map(v=>`<option value="${v}" ${gptSizeVal===v?'selected':''}>${v}</option>`).join('')}
+            </select>
+          </div>
+          <div class="pa-param-group"><label class="pa-param-label">QUALITY</label>
+            <select class="pa-param-input" id="wzGptQuality">
+              ${['auto','high','medium','low'].map(v=>`<option value="${v}" ${gptQualityVal===v?'selected':''}>${v}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="wzParamsNB" style="display:${state.tool==='nanobana'?'block':'none'}">
+        <div class="pa-params-grid">
+          <div class="pa-param-group" style="grid-column:1/-1"><label class="pa-param-label">ASPECT RATIO</label>
+            <select class="pa-param-input" id="wzNbAR">
+              ${['','16:9','9:16','1:1','4:3','3:4','2:3','3:2'].map(v=>`<option value="${v}" ${nbArVal===v?'selected':''}>${v||'指定なし'}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Negative -->
+    <div class="wz-review-card full">
+      <div class="wz-review-card-title" style="color:var(--red)">NEGATIVE PROMPT</div>
+      <div class="pa-neg-chips" id="wzNegChips">${negHtml}</div>
+      <div class="pa-neg-input-row">
+        <input class="pa-neg-input" id="wzNegInput" placeholder="除外したい要素を英語で...">
+        <button class="pa-btn" id="wzNegAddBtn" style="border-color:var(--red);color:var(--red);">＋</button>
+      </div>
+    </div>
+
+  </div>`;
+
+  // ── Review Events ──
+  const $wzOut = document.getElementById('wzOutputText');
+  $wzOut.addEventListener('input', e => { $outputText.value = e.target.value; });
+
+  document.getElementById('wzCopyBtn').addEventListener('click', () => copyText($wzOut.value));
+
+  document.getElementById('wzResetBtn').addEventListener('click', () => {
+    document.getElementById('btnReset').click();
+    updateOutput();
+    $wzOut.value = $outputText.value;
+  });
+
+  document.getElementById('wzBackBtn').addEventListener('click', toggleWizard);
+
+  // Tool tabs
+  $review.querySelectorAll('[data-wz-tool]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.tool = btn.dataset.wzTool;
+      document.querySelectorAll('.pa-tool-tab').forEach(t => t.classList.toggle('is-active', t.dataset.tool === state.tool));
+      document.getElementById('params-midjourney').style.display = state.tool==='midjourney'?'':'none';
+      document.getElementById('params-gpt').style.display        = state.tool==='gpt'?'':'none';
+      document.getElementById('params-nanobana').style.display   = state.tool==='nanobana'?'':'none';
+      document.getElementById('toolDesc').textContent = { midjourney:'--flags 形式 / Midjourney v6', gpt:'自然言語 / GPT-Image-2', nanobana:'自然言語 + アスペクト比 / Nano Banana 2' }[state.tool];
+      updateOutput();
+      renderWzReview();
+    });
+  });
+
+  // MJ params
+  const syncMJ = () => {
+    const ar = document.getElementById('wzAR');
+    const st = document.getElementById('wzStylize');
+    const ch = document.getElementById('wzChaos');
+    const ve = document.getElementById('wzVersion');
+    if (ar) ar.addEventListener('input', () => { state.params.ar=ar.value; document.getElementById('paramAR').value=ar.value; updateOutput(); $wzOut.value=$outputText.value; });
+    if (st) st.addEventListener('input', () => { state.params.stylize=st.value; document.getElementById('paramStylize').value=st.value; updateOutput(); $wzOut.value=$outputText.value; });
+    if (ch) ch.addEventListener('input', () => { state.params.chaos=ch.value; document.getElementById('paramChaos').value=ch.value; updateOutput(); $wzOut.value=$outputText.value; });
+    if (ve) ve.addEventListener('change', () => { state.params.version=ve.value; document.getElementById('paramVersion').value=ve.value; updateOutput(); $wzOut.value=$outputText.value; });
+  };
+  syncMJ();
+
+  const wzGS = document.getElementById('wzGptSize');
+  const wzGQ = document.getElementById('wzGptQuality');
+  const wzNB = document.getElementById('wzNbAR');
+  if (wzGS) wzGS.addEventListener('change', () => { document.getElementById('paramGptSize').value=wzGS.value; updateOutput(); $wzOut.value=$outputText.value; });
+  if (wzGQ) wzGQ.addEventListener('change', () => { document.getElementById('paramGptQuality').value=wzGQ.value; updateOutput(); $wzOut.value=$outputText.value; });
+  if (wzNB) wzNB.addEventListener('change', () => { document.getElementById('paramNbAR').value=wzNB.value; updateOutput(); $wzOut.value=$outputText.value; });
+
+  // Neg
+  const $wzNI = document.getElementById('wzNegInput');
+  const addNegFromWz = () => {
+    const v = $wzNI.value.trim();
+    if (!v) return;
+    addNeg(v);
+    $wzNI.value = '';
+    updateOutput();
+    renderWzReview();
+  };
+  document.getElementById('wzNegAddBtn').addEventListener('click', addNegFromWz);
+  $wzNI.addEventListener('keydown', e => { if (e.key==='Enter') addNegFromWz(); });
+
+  $review.querySelectorAll('[data-wz-neg-rm]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.negative = state.negative.filter(n => n.id !== btn.dataset.wzNegRm);
+      renderNegChips();
+      updateOutput();
+      renderWzReview();
+    });
+  });
+}
+
+// （旧 esc(str) は冒頭の強化版 esc() に統合済み — 引用符もエスケープする）
+
+// ── Init wizard ──
+function initWizard() {
+  document.getElementById('btnWizard').addEventListener('click', toggleWizard);
+
+  document.getElementById('wzSearch').addEventListener('input', e => {
+    state.wzSearch = e.target.value.trim();
+    renderWzCards();
+  });
+}
+
+// =========================================================
+//  DECK MANAGER (v2.0 RQ-06 / RQ-08)
+// =========================================================
+let deckLoadAppend = false;
+
+function refreshAll() {
+  // デッキ差し替えで消えたカードIDをBuilderから除去（カスタムは保持）
+  state.builder = state.builder.filter(e => typeof e !== 'string' || findItem(e));
+  // 選択中カテゴリが消えていたら「すべて」へ戻す
+  if (state.cat !== 'all' && !CATEGORIES.find(c => c.key === state.cat)) {
+    state.cat = 'all';
+  }
+  buildCatList();
+  updateMainHead();
+  renderCards();
+  renderNegChips();
+  renderBuilder();
+  updateOutput();
+  rebuildWizardSteps();
+  if (state.wzMode) renderWizard();
+}
+
+function renderDeckStatus() {
+  const $box = document.getElementById('deckStatusBox');
+  if (!$box) return;
+  const modeLabel = {
+    fetch:  'data/ フォルダ（サーバ自動読込）',
+    cache:  '端末に記憶したデッキ（自動復元）',
+    file:   '端末内CSV（手動読込）',
+    sample: 'サンプルデッキ',
+    none:   '未読込',
+  }[LOAD_MODE] || LOAD_MODE;
+  const cacheInfo = DeckCache.info();
+  const rows = LOADED_SOURCES.length
+    ? LOADED_SOURCES.map(s => `・${esc(s.name)}（${s.type === 'categories' ? 'カテゴリ定義' : s.cards + '枚'}）`).join('<br>')
+    : '（デッキ未読込）';
+  $box.innerHTML =
+    `読込元: ${esc(modeLabel)}<br>` +
+    `カード合計: ${PROMPT_DATA.length + NEG_DATA.length} 枚<br>` +
+    rows + '<br>' +
+    `端末への記憶: ${cacheInfo ? esc(String(cacheInfo.savedAt || '').slice(0, 19).replace('T', ' ')) + ' 保存済' : 'なし'}`;
+}
+
+async function handleDeckFiles(fileList) {
+  const sources = await readFilesAsSources(fileList);
+  const result = KnowledgeBase.ingestSources(sources, { append: deckLoadAppend });
+  if (!PROMPT_DATA.length && !NEG_DATA.length) {
+    throw new Error('カードが1枚も見つかりません（CSVのヘッダ・形式を確認してください）');
+  }
+  // キャッシュ更新（追加読込時は既存キャッシュとマージ）
+  let cacheSources = sources;
+  if (deckLoadAppend) {
+    const cached = DeckCache.load();
+    const prev = (cached ? cached.sources : []).filter(p => !sources.some(n => n.name === p.name));
+    cacheSources = [...prev, ...sources];
+  }
+  const saved = DeckCache.save(cacheSources);
+  LOAD_MODE = 'file';
+  refreshAll();
+  renderDeckStatus();
+  showToast(saved
+    ? `デッキ読込完了（カード ${PROMPT_DATA.length + NEG_DATA.length} 枚）`
+    : `読込完了。ただし端末への記憶に失敗（容量超過/プライベートモードの可能性）`);
+  return result;
+}
+
+function initDeckManager() {
+  const $overlay = document.getElementById('deckModalOverlay');
+  const $input   = document.getElementById('deckFileInput');
+  if (!$overlay || !$input) return;
+
+  const open  = () => { renderDeckStatus(); $overlay.classList.add('is-open'); };
+  const close = () => $overlay.classList.remove('is-open');
+
+  document.getElementById('btnDeck').addEventListener('click', open);
+  document.getElementById('btnCloseDeckModal').addEventListener('click', close);
+  document.getElementById('btnDeckModalClose2').addEventListener('click', close);
+  $overlay.addEventListener('click', e => { if (e.target === $overlay) close(); });
+
+  document.getElementById('btnDeckReplace').addEventListener('click', () => { deckLoadAppend = false; $input.click(); });
+  document.getElementById('btnDeckAppend').addEventListener('click', () => { deckLoadAppend = true; $input.click(); });
+  document.getElementById('btnDeckClearCache').addEventListener('click', () => {
+    DeckCache.clear();
+    renderDeckStatus();
+    showToast('記憶したデッキを削除しました（次回は読み込み画面から始まります）');
+  });
+
+  $input.addEventListener('change', async (e) => {
+    try {
+      await handleDeckFiles(e.target.files);
+    } catch (err) {
+      showToast('読み込み失敗: ' + (err.message || err));
+    }
+    e.target.value = '';
+  });
+}
+
+// =========================================================
+//  DEBUG / TEST HOOK（端末内参照のみ・外部送信なし）
+// =========================================================
+window.__KITACORE = {
+  get state() { return state; },
+  get PROMPT_DATA() { return PROMPT_DATA; },
+  get NEG_DATA() { return NEG_DATA; },
+  get CATEGORIES() { return CATEGORIES; },
+  get WIZARD_STEPS() { return WIZARD_STEPS; },
+  get LOADED_SOURCES() { return LOADED_SOURCES; },
+  get LOAD_MODE() { return LOAD_MODE; },
+  KnowledgeBase, DeckCache, getSlot, getSlotInfo,
+};
+
+// =========================================================
+//  BOOTSTRAP (v2.0)
+//   ① data/*.csv fetch（v1.x 互換: PC + ローカルサーバ）
+//   ② 端末に記憶したデッキ（localStorage / RQ-08 方式B）
+//   ③ デッキゲート: ファイル選択 or サンプルデッキ（RQ-01/06）
+//   ※ 全過程で辞書データの外部送信はゼロ（RQ-07）
+// =========================================================
+(async function bootstrap() {
+  const $loading = document.getElementById('kbLoading');
+  const $fill    = document.getElementById('kbLoadingFill');
+  const $text    = document.getElementById('kbLoadingText');
+
+  function setProgress(done, total, label) {
+    const pct = Math.round((done / total) * 100);
+    if ($fill) $fill.style.width = pct + '%';
+    if ($text) $text.textContent = `${done} / ${total} ファイル完了`;
+  }
+
+  function finalize(result) {
+    console.log('[KnowledgeBase] loaded:', result, 'mode:', LOAD_MODE);
+    // 二重初期化ガード（ゲートのボタン連打等でリスナーが重複しないように）
+    if (window.__BOOTED) {
+      refreshAll();
+      if ($loading) $loading.classList.add('is-hidden');
+      return;
+    }
+    window.__BOOTED = true;
+    initWizard();
+    init();
+    initDeckManager();
+    rebuildWizardSteps();
+    setTimeout(() => { if ($loading) $loading.classList.add('is-hidden'); }, 150);
+  }
+
+  // ── ① v1.x 互換: data/ を fetch ──
+  try {
+    const result = await KnowledgeBase.initFromFetch(setProgress);
+    LOAD_MODE = 'fetch';
+    finalize(result);
+    return;
+  } catch (e) {
+    console.warn('[KnowledgeBase] data/ fetch なし → キャッシュ / 手動読込へ:', e.message || e);
+  }
+
+  // ── ② 端末に記憶したデッキを自動復元 ──
+  const cached = DeckCache.load();
+  if (cached) {
+    try {
+      const result = KnowledgeBase.ingestSources(cached.sources);
+      if (PROMPT_DATA.length || NEG_DATA.length) {
+        LOAD_MODE = 'cache';
+        finalize(result);
+        return;
+      }
+    } catch (e) {
+      console.warn('[DeckCache] 復元失敗 → キャッシュ破棄:', e);
+    }
+    DeckCache.clear();
+  }
+
+  // ── ③ デッキゲート（空起動） ──
+  showDeckGate();
+
+  function showDeckGate() {
+    if (!$loading) return;
+    $loading.innerHTML = `
+      <div class="kb-loading-logo">KITACORE / PON-DASHI BUILDER+</div>
+      <div class="kb-loading-sub">デッキ（辞書CSV）を読み込んでください</div>
+
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;max-width:480px;width:92vw;text-align:left;">
+        <div style="font-family:var(--font-inter);font-size:14px;font-weight:600;color:var(--text);margin-bottom:8px;">
+          🎴 本体は「空の盤面」です
+        </div>
+        <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-sub);line-height:1.8;margin-bottom:14px;">
+          デッキ（辞書CSV）を読み込むとカードが並びます。<br>
+          スマホは「ファイル」アプリ等に保存したCSVを選択してください。<br>
+          <span style="color:var(--green);">✓ CSVはこの端末のブラウザ内だけで処理され、外部送信されません</span><br>
+          <span style="color:var(--muted);">✓ 一度読み込むと端末に記憶され、次回から自動復元されます</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <label class="kb-retry-btn" style="display:block;cursor:pointer;text-align:center;margin-top:0;">
+            📂 デッキCSVを読み込む（複数選択可）
+            <input type="file" id="gateFileInput" accept=".csv,text/csv" multiple style="display:none;">
+          </label>
+          <button class="kb-retry-btn" id="gateSampleBtn" style="margin-top:0;background:var(--surface-v);color:var(--text);border:1px solid var(--border);">
+            ✨ サンプルデッキで試す（無料・体験用）
+          </button>
+        </div>
+        <div id="gateError" style="font-family:var(--font-mono);font-size:10px;color:var(--red);margin-top:10px;line-height:1.6;"></div>
+        <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:10px;font-family:var(--font-mono);font-size:9px;color:var(--muted);line-height:1.7;">
+          PCで data/ フォルダから自動読込したい場合（v1互換）:<br>
+          <code>python3 -m http.server 8000</code> → <code>http://localhost:8000/index.html</code>
+        </div>
+      </div>
+    `;
+
+    const $picker = document.getElementById('gateFileInput');
+    const $err    = document.getElementById('gateError');
+
+    $picker.addEventListener('change', async (e) => {
+      $err.textContent = '';
+      try {
+        const sources = await readFilesAsSources(e.target.files);
+        const result = KnowledgeBase.ingestSources(sources);
+        if (!PROMPT_DATA.length && !NEG_DATA.length) {
+          throw new Error('カードが1枚も見つかりません（CSVのヘッダ・形式を確認してください）');
+        }
+        DeckCache.save(sources);
+        LOAD_MODE = 'file';
+        finalize(result);
+      } catch (err) {
+        $err.textContent = String(err.message || err);
+        console.error(err);
+      }
+    });
+
+    document.getElementById('gateSampleBtn').addEventListener('click', async () => {
+      $err.textContent = '';
+      try {
+        const text = await KnowledgeBase.fetchText('sample/sample-deck.csv');
+        const sources = [{ name: 'sample-deck.csv', text }];
+        const result = KnowledgeBase.ingestSources(sources);
+        DeckCache.save(sources);
+        LOAD_MODE = 'sample';
+        finalize(result);
+      } catch (err) {
+        $err.textContent = 'サンプルデッキを取得できませんでした。file:// で開いている場合は「デッキCSVを読み込む」からファイル選択してください。';
+        console.error(err);
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

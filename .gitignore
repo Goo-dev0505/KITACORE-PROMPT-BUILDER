@@ -1,0 +1,15 @@
+# local data files
+data/*.csv
+!data/.gitkeep
+
+# secrets
+.env
+.env.*
+*.key
+*.pem
+*.token
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp

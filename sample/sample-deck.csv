@@ -1,0 +1,21 @@
+id,cat,cat_label,slot,name,term,effect,tags,deck,version,updated_at
+smp_c01,character,キャラ,1,騎士,"knight in silver armor",銀の鎧をまとった騎士,"騎士,ファンタジー",sample,6.0+,2026-06-11
+smp_c02,character,キャラ,1,魔法使い,"young wizard with a staff",杖を持つ若い魔法使い,"魔法,ファンタジー",sample,6.0+,2026-06-11
+smp_o01,outfit,服装,2,ローブ,"flowing hooded robe",風になびくフード付きローブ,"服,ローブ",sample,6.0+,2026-06-11
+smp_h01,hairstyle,髪型,2,銀髪ロング,"long silver hair",長い銀髪,"髪,銀髪",sample,6.0+,2026-06-11
+smp_p01,pose,ポーズ,3,走る,"running pose, dynamic motion",疾走する躍動感のあるポーズ,"動き,走る",sample,6.0+,2026-06-11
+smp_p02,pose,ポーズ,3,見上げる,"looking up at the sky",空を見上げる姿,"視線,空",sample,6.0+,2026-06-11
+smp_w01,worldview,世界観,4,ファンタジー,"epic fantasy world",王道ファンタジーの世界,"世界観,ファンタジー",sample,6.0+,2026-06-11
+smp_b01,background,背景,4,古城,"ancient castle in the distance",遠景にそびえる古城,"背景,城",sample,6.0+,2026-06-11
+smp_wt01,weather,天候,4,雨,"heavy rain, wet atmosphere",激しい雨と濡れた空気感,"天候,雨",sample,6.0+,2026-06-11
+smp_wt02,weather,天候,4,夕焼け,"dramatic sunset sky",ドラマチックな夕焼け空,"天候,夕方",sample,6.0+,2026-06-11
+smp_l01,lighting,光,5,逆光,"backlight, rim lighting",輪郭を光らせる逆光,"光,逆光",sample,6.0+,2026-06-11
+smp_cl01,color,色,5,青基調,"blue color palette",青を基調とした配色,"色,青",sample,6.0+,2026-06-11
+smp_cp01,composition,構図,6,三分割,"rule of thirds composition",三分割法の構図,"構図",sample,6.0+,2026-06-11
+smp_a01,angle,アングル,6,ローアングル,"low angle shot",見上げるローアングル,"アングル",sample,6.0+,2026-06-11
+smp_s01,artStyle,画法,7,水彩,"watercolor painting style",にじみのある水彩画風,"画法,水彩",sample,6.0+,2026-06-11
+smp_s02,designStyle,デザイン,7,アニメ風,"anime style illustration",アニメ調イラスト,"画法,アニメ",sample,6.0+,2026-06-11
+smp_q01,quality,品質,7,高精細,"highly detailed, best quality",高精細・高品質指定,"品質",sample,6.0+,2026-06-11
+smp_n01,neg_common,汎用セット,9,低品質除外,"worst quality, low quality, jpeg artifacts",生成品質を下げる要素を除外,"品質,除外",sample,6.0+,2026-06-11
+smp_n02,neg_common,汎用セット,9,文字・透かし除外,"text, watermark, signature",文字やウォーターマークを除外,"文字,除外",sample,6.0+,2026-06-11
+smp_n03,neg_anatomy,解剖ミス,9,手の崩れ除外,"bad hands, extra fingers",手の描画ミスを除外,"手,除外",sample,6.0+,2026-06-11
