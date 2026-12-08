@@ -11,7 +11,7 @@
 
 ## 使い方
 
-1. 公開URL（GitHub Pages）をPC・スマホのブラウザで開く
+1. [公開版（GitHub Pages）](https://goo-dev0505.github.io/KITACORE-PROMPT-BUILDER/) をPC・スマホのブラウザで開く
 2. 「📂 デッキCSVを読み込む」から端末内に保存したデッキCSVを選択（複数可）
    - はじめての方は「✨ サンプルデッキで試す」でそのまま体験できます
 3. カードを選んで、生成されたプロンプトをコピーして使う
